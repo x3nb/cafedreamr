@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dreamr Quest — A Cafedreamr Grid Adventure</title>
+<meta name="description" content="A vintage aged-cream cafe grid quest with Hans, Star, Chari, Pearl, Milo, Charis and Miki — seven adopted siblings of the Cafedreamr kingdom, saved from a Paris laboratory.">
+<meta name="theme-color" content="#f3e9d2">
+<meta property="og:title" content="Dreamr Quest — A Cafedreamr Grid Adventure">
+<meta property="og:description" content="Walk the 25-square Cafedreamr grid: tea etiquette with Hans, squirrel patrol with Star, breathing practice with Charis and her white rats, cybersecurity riddles with Miki, and a hearth-core finale.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>☕</text></svg>">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Vampiro+One&family=Klee+One:wght@400;600&display=swap');
+
+:root{
+  --paper:#f3e9d2;
+  --paper-2:#efe0c0;
+  --card:#fff8e6;
+  --ink:#35251d;
+  --coffee:#4b2e2a;
+  --coffee-2:#6f4e37;
+  --tan:#8a6d4b;
+  --gold:#b08d3e;
+  --hans:#2b4c8c;
+  --star:#7c5cbf;
+  --chari:#8a6bc0;
+  --pearl:#565064;
+  --milo:#6d7f45;
+  --charis:#9d5c63;
+  --miki:#1f7a68;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  text-align:left;
+  color:var(--ink);
+  font-family:'Klee One',cursive;
+  background-color:var(--paper);
+  background-image:
+    radial-gradient(ellipse 420px 300px at 88% 8%, rgba(111,74,42,.10), transparent 65%),
+    radial-gradient(ellipse 520px 380px at 4% 92%, rgba(111,74,42,.12), transparent 65%),
+    radial-gradient(ellipse 300px 220px at 52% 55%, rgba(176,141,62,.07), transparent 70%),
+    repeating-linear-gradient(0deg, rgba(111,74,42,.018) 0 2px, transparent 2px 5px),
+    linear-gradient(160deg,#f6ecd4 0%, #efe0c0 55%, #ead9b4 100%);
+  min-height:100vh;
+}
+/* ---- coffee stains (CSS only) ---- */
+.stain{position:fixed;pointer-events:none;z-index:0;border-radius:50%;filter:blur(.6px)}
+.stain-1{width:230px;height:230px;top:-90px;right:5%;border:11px solid rgba(111,74,42,.11);transform:rotate(18deg)}
+.stain-1::after{content:"";position:absolute;inset:16px;border:3px solid rgba(111,74,42,.10);border-radius:50%}
+.stain-2{width:150px;height:150px;bottom:4%;left:2%;border:8px solid rgba(111,74,42,.09);transform:rotate(-24deg)}
+.stain-3{width:90px;height:90px;top:44%;right:1.5%;border:6px solid rgba(111,74,42,.10)}
+.coffee-ring{display:none}
+
+/* ---- header / status (kept from the original layout) ---- */
+.dq-header{
+  position:relative;z-index:1;background:linear-gradient(#efe0c0,#e7d3a9);
+  border-bottom:4px double var(--coffee-2);
+  padding:14px 40px;display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap;
+  font-family:'Vampiro One',system-ui;color:var(--coffee);font-size:clamp(1.15rem,4vw,1.5rem);letter-spacing:3px;
+}
+.dq-title small{display:block;font-family:'Klee One',cursive;font-size:.72rem;letter-spacing:1px;color:var(--tan);margin-top:2px}
+#playerTitle{font-size:1rem;letter-spacing:2px;color:var(--coffee)}
+#statusBar{
+  position:relative;z-index:1;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;
+  padding:8px 40px;font-size:.8rem;color:var(--tan);border-bottom:1px solid rgba(111,74,42,.25);
+}
+#statusBar .origin{letter-spacing:1px}
+
+/* ---- dashboard ---- */
+.dashboard{
+  position:relative;z-index:1;display:flex;gap:34px;align-items:flex-start;justify-content:center;
+  padding:24px 20px 10px;max-width:1120px;margin:0 auto;flex-wrap:wrap;
+}
+.board-wrap{display:flex;flex-direction:column;align-items:center;gap:12px}
+#gameBoard{
+  display:grid;grid-template-columns:repeat(5,clamp(56px,13vw,84px));gap:10px;padding:16px;
+  background:linear-gradient(150deg,rgba(255,248,230,.92),rgba(240,224,192,.92));
+  border:2px solid var(--tan);border-radius:18px 5px 20px 6px/6px 20px 5px 18px;
+  box-shadow:3px 4px 0 rgba(75,46,42,.18), inset 0 0 40px rgba(111,74,42,.08);
+}
+.tile{
+  position:relative;height:clamp(56px,13vw,84px);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  background:rgba(255,252,242,.72);border:2px solid rgba(138,109,75,.55);
+  border-radius:14px 4px 15px 5px/5px 15px 4px 14px;
+  color:rgba(75,46,42,.45);font-size:1.05rem;transition:all .35s ease;
+}
+.tile:nth-child(odd){transform:rotate(-1.1deg)}
+.tile:nth-child(even){transform:rotate(.9deg)}
+.tile .tag{
+  font-size:.52rem;letter-spacing:1px;font-weight:600;color:#fff8e6;background:var(--tan);
+  padding:1px 6px;border-radius:8px 2px 8px 2px;line-height:1.5;
+}
+.tile.home{border-width:3px}
+.tile.active{
+  background:var(--coffee);color:var(--paper);transform:rotate(0deg) scale(1.07);
+  box-shadow:0 0 0 3px rgba(176,141,62,.55),0 0 22px rgba(176,141,62,.45);font-weight:600;z-index:1;
+}
+.tile.visited{background:radial-gradient(circle at 50% 50%, transparent 55%, rgba(111,74,42,.14) 72%, transparent 78%),rgba(255,252,242,.85);border-color:rgba(75,46,42,.7);color:var(--coffee)}
+.tile.visited::after{content:"✓";position:absolute;top:1px;right:6px;font-size:.62rem;color:var(--coffee-2)}
+.legend{display:flex;flex-wrap:wrap;gap:5px 12px;justify-content:center;font-size:.72rem;color:var(--coffee-2);max-width:480px}
+.legend .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px;vertical-align:-1px}
+.board-note{margin:0;font-size:.78rem;color:var(--tan);text-align:center;max-width:460px}
+
+/* ---- controls / message box ---- */
+.controls{flex:1;max-width:450px;min-width:min(320px,100%);display:flex;flex-direction:column;gap:10px}
+.top-btns{display:flex;flex-wrap:wrap;gap:6px}
+#messageBox{
+  background:linear-gradient(165deg,#fff8e6,#f8ecd0);
+  border:2px solid var(--tan);border-radius:16px 4px 18px 5px/5px 18px 4px 16px;
+  padding:24px;min-height:262px;display:flex;flex-direction:column;justify-content:center;text-align:left;
+  box-shadow:3px 4px 0 rgba(75,46,42,.16);
+  position:relative;
+}
+#messageBox::before{
+  content:"";position:absolute;top:8px;right:14px;width:74px;height:74px;border-radius:50%;
+  border:4px solid rgba(111,74,42,.13);pointer-events:none;
+}
+.speaker{font-family:'Vampiro One',system-ui;font-size:1.15rem;letter-spacing:2px;color:var(--coffee);margin-bottom:8px}
+#gameText{margin:0;line-height:1.55;font-size:1.02rem;white-space:pre-line}
+.feedback{margin:10px 0 0;line-height:1.5;font-size:.94rem;color:var(--coffee-2);font-style:italic}
+#gameBtns{margin-top:16px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.game-btn{
+  background:rgba(255,252,242,.6);border:2px solid var(--char,var(--coffee-2));color:var(--char,var(--coffee-2));
+  padding:8px 13px;cursor:pointer;font-family:'Klee One',cursive;font-weight:600;font-size:.85rem;
+  border-radius:10px 3px 11px 4px/4px 11px 3px 10px;transition:all .25s ease;text-decoration:none;display:inline-block;
+}
+.game-btn:hover{background:var(--char,var(--coffee));color:#fff8e6;transform:translateY(-1px)}
+.game-btn.current{background:var(--char,var(--coffee));color:#fff8e6}
+.game-btn.danger{--char:#9d4a3a}
+.link-btn{border-style:dashed}
+input#ansInput{
+  background:#fffdf4;border:2px solid var(--miki);color:var(--ink);padding:9px 10px;width:62%;min-width:150px;
+  font-family:'Klee One',cursive;font-size:.95rem;border-radius:8px 3px 9px 4px/4px 9px 3px 8px;
+}
+input#ansInput:focus{outline:2px solid rgba(176,141,62,.6);outline-offset:1px}
+.shake{animation:shake .35s ease}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+
+/* ---- sibling roster ---- */
+.roster{
+  background:rgba(255,248,230,.65);border:1px dashed var(--tan);
+  border-radius:12px 4px 13px 5px/5px 13px 4px 12px;padding:12px 14px;
+}
+.roster-title{display:block;font-size:.76rem;color:var(--coffee-2);margin-bottom:8px}
+.roster a{
+  display:inline-block;margin:0 5px 7px 0;padding:4px 10px;font-size:.78rem;font-weight:600;text-decoration:none;
+  color:var(--char);border:2px solid var(--char);background:rgba(255,252,242,.7);
+  border-radius:10px 3px 11px 4px/4px 11px 3px 10px;transition:all .2s ease;
+}
+.roster a:hover{background:var(--char);color:#fff8e6}
+.dq-footer{position:relative;z-index:1;text-align:center;font-size:.76rem;color:var(--tan);padding:8px 20px 20px}
+
+@media (max-width:640px){
+  .dq-header,#statusBar{padding-left:16px;padding-right:16px}
+  .coffee-ring{display:none}
+  #messageBox{min-height:240px;padding:18px}
+  .dashboard{padding:16px 10px 4px;gap:18px}
+}
+</style>
+</head>
+<body>
+<div class="stain stain-1" aria-hidden="true"></div>
+<div class="stain stain-2" aria-hidden="true"></div>
+<div class="stain stain-3" aria-hidden="true"></div>
+
+<header class="dq-header">
+  <span class="dq-title">☕ DREAMR QUEST<small>— a Cafedreamr grid tale, in the Archive Maze tradition —</small></span>
+  <span id="playerTitle">GUEST OF THE CAFÉ</span>
+  <div class="coffee-ring" aria-hidden="true"></div>
+</header>
+
+<div id="statusBar">
+  <span id="mentorStat">GUIDE: UNKNOWN</span>
+  <span class="origin">PARIS LAB → SAVED BY YESHUA → ADOPTED SIBLINGS OF CAFEDREAMR</span>
+  <span>INVENTORY: TEA MENU</span>
+</div>
+
+<div class="dashboard">
+  <div class="board-wrap">
+    <div id="gameBoard" aria-label="Dreamr Quest grid, squares 1 to 25"></div>
+    <div class="legend">
+      <span><span class="dot" style="background:var(--hans)"></span>Hans</span>
+      <span><span class="dot" style="background:var(--star)"></span>Star</span>
+      <span><span class="dot" style="background:var(--chari)"></span>Chari</span>
+      <span><span class="dot" style="background:var(--pearl)"></span>Pearl</span>
+      <span><span class="dot" style="background:var(--milo)"></span>Milo</span>
+      <span><span class="dot" style="background:var(--charis)"></span>Charis</span>
+      <span><span class="dot" style="background:var(--miki)"></span>Miki</span>
+      <span><span class="dot" style="background:var(--gold)"></span>Crossroads &amp; Hearth</span>
+    </div>
+    <p class="board-note">Walk the numbered squares like the original quest — each one is voiced by a sibling. Coloured tags mark whose square it is; the story ends at the Hearth Core, square 25.</p>
+  </div>
+
+  <div class="controls">
+    <div class="top-btns">
+      <button class="game-btn" id="restartBtn" type="button">↺ RESTART QUEST</button>
+      <button class="game-btn" id="logsBtn" type="button" style="--char:#2b4c8c">📋 CAFÉ LOGS</button>
+      <button class="game-btn" id="soundBtn" type="button">🔊 SOUND: ON</button>
+    </div>
+
+    <div id="messageBox">
+      <div class="speaker" id="speakerEl">DREAMR QUEST</div>
+      <p id="gameText" aria-live="polite">Brewing the tea…</p>
+      <p id="feedbackEl" class="feedback" hidden></p>
+      <div id="gameBtns"></div>
+    </div>
+
+    <nav class="roster" aria-label="Meet the siblings">
+      <span class="roster-title">Meet the siblings — for now, every path leads home to Cafedreamr:</span>
+      <a href="https://www.cafedreamr.art" target="_blank" rel="noopener" style="--char:var(--hans)">👑 Hans</a>
+      <a href="https://www.cafedreamr.art" target="_blank" rel="noopener" style="--char:var(--star)">☕ Star</a>
+      <a href="https://www.cafedreamr.art" target="_blank" rel="noopener" style="--char:var(--chari)">🐱 Chari</a>
+      <a href="https://www.cafedreamr.art" target="_blank" rel="noopener" style="--char:var(--pearl)">🤍 Pearl</a>
+      <a href="https://www.cafedreamr.art" target="_blank" rel="noopener" style="--char:var(--milo)">🌿 Milo</a>
+      <a href="https://www.cafedreamr.art" target="_blank" rel="noopener" style="--char:var(--charis)">🐀 Charis</a>
+      <a href="https://www.cafedreamr.art" target="_blank" rel="noopener" style="--char:var(--miki)">🛡️ Miki</a>
+    </nav>
+  </div>
+</div>
+
+<p class="dq-footer">Seven siblings, one family table — adopted into the Cafedreamr kingdom by Yeshua, after a Paris laboratory tried to keep them. Here, they keep each other. ☕</p>
+<noscript><p style="text-align:center;padding:20px;font-family:cursive">☕ Dreamr Quest needs JavaScript to brew — please enable it and come back for tea.</p></noscript>
+<script>
+"use strict";
+/* ============ Dreamr Quest — a Cafedreamr revamp of the Archive Maze grid ============ */
+
+const CAFE_URL = "https://www.cafedreamr.art";
+
+/* Colour + 2-letter tag per voice. Hans cobalt/gold, Star violet ears, Chari lavender ears. */
+const VOICES = {
+  hans:  { label:"Hans",            tag:"HA",  color:"#2b4c8c" },
+  pearl: { label:"Pearl",           tag:"PE",  color:"#565064" },
+  chari: { label:"Chari",           tag:"CH",  color:"#8a6bc0" },
+  star:  { label:"Star",            tag:"ST",  color:"#7c5cbf" },
+  milo:  { label:"Milo",            tag:"MO",  color:"#6d7f45" },
+  charis:{ label:"Charis",          tag:"CS",  color:"#9d5c63" },
+  miki:  { label:"Miki",            tag:"MK",  color:"#1f7a68" },
+  reg:   { label:"Café Register",   tag:"REG", color:"#8a6d4b" },
+  cross: { label:"The Crossroads",  tag:"✦",   color:"#a07d2c" },
+  core:  { label:"The Hearth Core", tag:"✦",   color:"#a07d2c" }
+};
+
+/* Each character's "front door" square — link buttons live there (all to cafedreamr.art for now). */
+const HOME_LINKS = {
+  1:  { who:"hans",   label:"Visit Hans at Cafedreamr ↗" },
+  3:  { who:"pearl",  label:"Visit Pearl at Cafedreamr ↗" },
+  7:  { who:"chari",  label:"Visit Chari at Cafedreamr ↗" },
+  13: { who:"star",   label:"Star's Realm ↗" },
+  16: { who:"miki",   label:"Miki's Terminal ↗" },
+  18: { who:"milo",   label:"Milo's Roots ↗" },
+  19: { who:"charis", label:"Visit Charis & the Rats ↗" }
+};
+
+const SQUARES = {
+  1:{voice:"hans", text:"“Welcome to Cafedreamr. Tell me: does one lift the pinkie finger when drinking Earl Grey?”"},
+  2:{voice:"hans", text:"“The posture of the body reflects the posture of the mind.”\nEtiquette class, first rule at our table: slow down enough to notice one another. (Beyond the archive shelves, the tea garden hums quietly.)"},
+  3:{voice:"pearl", text:"“To thine own self be true.” — Shakespeare\nI slipped out of the Obsidian realm and found this bright little café instead. Here I live with my siblings and get to be myself — pearl-pale and unhidden."},
+  4:{voice:"reg", text:"◦ TAB OPEN ◦ Scanning the archives… all quiet.\nInventory updated: tea menu, one decoder, and all seven siblings accounted for. (Miki double-checks. Twice.)"},
+  5:{voice:"hans", text:"“A gentleman never checks the time while another speaks.”\n(He smooths one gold button on his cobalt-blue coat — white waves neat to the shoulder, the single black streak at the front perfectly in place.)"},
+  6:{voice:"miki", text:"“Hans is distracted by his own kettle. Now's your chance — I am watching the server logs, the teapot cam, and, yes, all of my siblings, from the archive nook.”"},
+  7:{voice:"chari", text:"“The course of true love never did run smooth.” — Shakespeare\nAlso: neither does a café shift with my big sister. Violet ears, meet lavender ears — Star, eyes on the cups, please. I say that with love. Mostly."},
+  8:{voice:"miki", text:"“If the code stutters, it means the Archive is remembering something.”\nParis rain on laboratory windows… then a door opening, and Yeshua bringing us home. Even the servers go quiet for that part."},
+  9:{voice:"reg", text:"◦ PING ◦ Identity check required. Approaching the Sibling Crossroads.\nSeven adopted siblings, seven philosophies, one family table. Choose whose path you will walk for a while."},
+  10:{voice:"cross", text:"CROSSROADS: Seven paths converge around the family table. Whose philosophy will you follow? (You may change your guide here whenever you pass through again.)"},
+  11:{voice:"miki", text:"“Data packets are humming. Someone is watching Square 13 — Star, pretending not to chase a squirrel with her eyes.”"},
+  12:{voice:"chari", text:"“Brevity is the soul of wit.” — Shakespeare\nStar is halfway through a sentence — squirrel! — and halfway back. Short version, sis: cups first, squirrel second, full sentence third."},
+  13:{voice:"star", text:"“Welcome to Cafedreamr! My coffee is hot, but my secrets are colder. (Violet cat ears twitch.) Was that a squirrel outside the window, or just hopeful steam?”"},
+  14:{voice:"star", text:"“Starlight is just ancient data reaching your eyes. Beautiful, isn't it? …Squirrel. Sorry — beautiful, isn't it, and also, cups.”"},
+  15:{voice:"hans", text:"“Elegance is the art of being remembered without being noticed.”\n(His stunning blue eyes flick up from the archive ledger. Gold buttons: gleaming. Pinkie: firmly down.)"},
+  16:{voice:"miki", text:"◦ BREACH ◦ Data leak detected! Solve the riddle to stabilise the node.\nPassword hint, straight from Square 13: Star's secrets are colder. Type the word."},
+  17:{voice:"miki", text:"“Nice fix! That little obsidian shard on the counter looks like the one Pearl left behind when she escaped her realm. Keep it safe — it's part of her story now.”"},
+  18:{voice:"milo", text:"“The earth speaks in roots and rain. Can you hear the tea garden growing?”\nMilo tends every leaf out back and teaches anyone passing how to sit still long enough to listen."},
+  19:{voice:"charis", text:"“Breathe in with me — slowly. I'm Milo's apprentice, and I take meditation-therapy breathing classes right here in the garden. (Two white rats peek out of my sleeve. My support pets are breathing too. Mostly.)”"},
+  20:{voice:"milo", text:"“Deep beneath the code, the soil of memory remains rich.”\nThe garden teaches patience: nothing here was rushed, not even us, growing up far from home."},
+  21:{voice:"charis", text:"“Integrating the siblings' data… the café is pulsing with life.”\nBreathing out, shoulders down. One white rat asleep in my sleeve, one supervising. This is what healed looks like on a Tuesday."},
+  22:{voice:"hans", text:"“Redemption is the strength to weave a stain into the tapestry.”\nA redeemed vampire, pouring tea instead of trouble — still learning, button by gold button, every single day."},
+  23:{voice:"pearl", text:"“The system isn't crashing — it's evolving. We're almost at the Core.”\nThe Obsidian door is closed behind me. This loud, bright, tea-scented realm with my siblings? That's home now."},
+  24:{voice:"chari", text:"“Our remedies oft in ourselves do lie.” — Shakespeare\nYeshua adopted us into one family; the remedy, most days, is simply this table — lavender ears, violet ears, all of us, in reach of each other."},
+  25:{voice:"core", text:"THE HEARTH CORE: The café archive is ready to settle its story — the Paris laboratory file, the Obsidian escape, every seat around this table. Will you REDEEM it (keep the story, healed) or DELETE the old file for good?"}
+};
+
+const SQUIRREL_LINES = [
+  "🐿️ Squirrel! …Where? …Okay. Okay — both violet ears back on the cups. Where were we?",
+  "Star follows a squirrel-shaped curl of steam for exactly two steps, remembers the cups, and returns to this square like nothing happened. (It did.)",
+  "🐿️ Did that squirrel just order a flat white? No? False alarm. Cups. Cups are real. Squirrel: unconfirmed."
+];
+const BREATH_LINES = [
+  "Breathe in… 2… 3… (the white rats settle).",
+  "Hold… gentle… nothing to fix, just air.",
+  "Breathe out, slow as tea steam…",
+  "Again. Charis nods: you are doing beautifully."
+];
+
+let currentSq = 1;
+let mentor = "None";
+let solved = false;
+let finished = false;
+let finalChoice = "Redeem";
+let logOpen = false;
+let squirrelIdx = 0;
+let breathIdx = 0;
+const visited = new Set();
+
+const boardEl = document.getElementById("gameBoard");
+const textEl = document.getElementById("gameText");
+const speakerEl = document.getElementById("speakerEl");
+const feedbackEl = document.getElementById("feedbackEl");
+const btnsEl = document.getElementById("gameBtns");
+const mentorStatEl = document.getElementById("mentorStat");
+const playerTitleEl = document.getElementById("playerTitle");
+const soundBtnEl = document.getElementById("soundBtn");
+
+/* ---------- crystal / glass / spoon sounds (WebAudio, no audio files) ---------- */
+let audioCtx = null;
+let soundOn = true;
+function ensureAudio(){
+  try{
+    if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if(audioCtx.state === "suspended") audioCtx.resume();
+    return audioCtx;
+  }catch(e){ return null; }
+}
+function tone(freq, opts){
+  if(!soundOn) return;
+  const ctx = ensureAudio(); if(!ctx) return;
+  const o = Object.assign({type:"sine", dur:0.4, vol:0.07, when:0}, opts || {});
+  const t = ctx.currentTime + o.when;
+  const osc = ctx.createOscillator(), g = ctx.createGain();
+  osc.type = o.type;
+  osc.frequency.setValueAtTime(freq, t);
+  g.gain.setValueAtTime(o.vol, t);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + o.dur);
+  osc.connect(g); g.connect(ctx.destination);
+  osc.start(t); osc.stop(t + o.dur + 0.05);
+}
+/* A crystal glass "tink": bright fundamental + airy partials, fast sparkle decay. */
+function glassClink(base, vol){
+  base = base || 2093; vol = vol || 1;
+  tone(base,        {dur:.30, vol:.055*vol});
+  tone(base*1.335,  {dur:.22, vol:.035*vol});
+  tone(base*2.02,   {dur:.14, vol:.020*vol});
+  tone(base*2.99,   {dur:.09, vol:.010*vol});
+}
+/* Spoon against a plate / mug: two short metallic taps. */
+function spoonClank(vol){
+  vol = vol || 1;
+  tone(2870, {type:"triangle", dur:.09, vol:.060*vol});
+  tone(4170, {type:"triangle", dur:.07, vol:.040*vol});
+  tone(523,  {dur:.05, vol:.025*vol});
+}
+function stepTap(forward){
+  if(forward){ glassClink(1568 + (currentSq % 3) * 220, .7); }
+  else { spoonClank(.7); }
+}
+function winChime(){
+  [1046,1318,1568,2093].forEach(function(f,i){ tone(f,{dur:.5,vol:.06,when:i*.09}); tone(f*2,{dur:.2,vol:.015,when:i*.09}); });
+  tone(3136,{dur:.35,vol:.02,when:.4});
+}
+function wrongClank(){
+  tone(220,{type:"triangle",dur:.18,vol:.08});
+  tone(164,{type:"triangle",dur:.22,vol:.07,when:.05});
+  spoonClank(.8);
+}
+function toggleSound(){
+  soundOn = !soundOn;
+  soundBtnEl.textContent = soundOn ? "🔊 SOUND: ON" : "🔇 SOUND: OFF";
+  if(soundOn){ ensureAudio(); glassClink(2093,1); }
+}
+soundBtnEl.addEventListener("click", toggleSound);
+
+/* ---------- board ---------- */
+function createBoard(){
+  boardEl.innerHTML = "";
+  for(let i=1;i<=25;i++){
+    const sq = SQUARES[i];
+    const v = VOICES[sq.voice];
+    const div = document.createElement("div");
+    div.className = "tile" + (HOME_LINKS[i] ? " home" : "");
+    div.id = "sq-" + i;
+    div.title = "Square " + i + " — " + v.label;
+    if(HOME_LINKS[i] || i === 10 || i === 25) div.style.borderColor = v.color;
+    div.innerHTML = "<span>" + i + "</span><span class=\"tag\" style=\"background:" + v.color + "\">" + v.tag + "</span>";
+    boardEl.appendChild(div);
+  }
+}
+
+/* ---------- helpers ---------- */
+function showFeedback(msg){
+  feedbackEl.textContent = msg;
+  feedbackEl.hidden = false;
+}
+function hideFeedback(){
+  feedbackEl.textContent = "";
+  feedbackEl.hidden = true;
+}
+function homeLinkHtml(n){
+  const h = HOME_LINKS[n]; if(!h) return "";
+  const c = VOICES[h.who].color;
+  return "<a class=\"game-btn link-btn\" href=\"" + CAFE_URL + "\" target=\"_blank\" rel=\"noopener\" style=\"--char:" + c + "\">" + h.label + "</a>";
+}
+function navHtml(){
+  return "<button class=\"game-btn\" type=\"button\" data-action=\"back\">◀ BACK</button>"
+       + "<button class=\"game-btn\" type=\"button\" data-action=\"forward\">FORWARD ▶</button>";
+}
+function setSpeaker(voiceKey, overrideLabel){
+  const v = VOICES[voiceKey] || VOICES.reg;
+  speakerEl.textContent = (overrideLabel || v.label).toUpperCase();
+  speakerEl.style.color = v.color;
+}
+
+/* ---------- movement ---------- */
+function move(n){
+  visited.add(currentSq);
+  currentSq = Math.max(1, Math.min(25, currentSq + n));
+  stepTap(n > 0);
+  updateUI();
+}
+
+/* ---------- UI rendering (same spine as the original) ---------- */
+function updateUI(){
+  visited.add(currentSq);
+  document.querySelectorAll(".tile").forEach(function(t){
+    const n = Number(t.id.replace("sq-",""));
+    t.classList.toggle("active", n === currentSq);
+    t.classList.toggle("visited", visited.has(n) && n !== currentSq);
+  });
+  hideFeedback();
+
+  if(logOpen){
+    setSpeaker("reg", "Café Log");
+    const pct = Math.round((visited.size / 25) * 100);
+    const here = VOICES[SQUARES[currentSq].voice].label;
+    textEl.textContent = "LOGS:\nExplored: " + pct + "% (" + visited.size + " of 25 squares)\nGuide: " + (mentor === "None" ? "none chosen yet" : mentor) + "\nNow standing on: Square " + currentSq + " — " + here + "'s square" + "\nStatus: " + (currentSq === 25 ? "At the Hearth Core" : "On the quest");
+    btnsEl.innerHTML = "<button class=\"game-btn\" type=\"button\" data-action=\"close-log\">RETURN TO SQUARE " + currentSq + "</button>";
+    return;
+  }
+
+  if(finished){ renderFinale(finalChoice); return; }
+
+  const sq = SQUARES[currentSq];
+  setSpeaker(sq.voice);
+  textEl.textContent = sq.text;
+  let html = "";
+
+  if(currentSq === 1){
+    html = "<button class=\"game-btn\" type=\"button\" data-action=\"quiz-yes\">YES</button>"
+         + "<button class=\"game-btn\" type=\"button\" data-action=\"quiz-no\">NO</button>"
+         + homeLinkHtml(1);
+  }
+  else if(currentSq === 10){
+    const order = ["hans","star","chari","pearl","milo","charis","miki"];
+    html = order.map(function(k){
+      const cur = (mentor === VOICES[k].label) ? " current" : "";
+      return "<button class=\"game-btn" + cur + "\" type=\"button\" data-action=\"mentor\" data-mentor=\"" + VOICES[k].label + "\" style=\"--char:" + VOICES[k].color + "\">" + VOICES[k].label.toUpperCase() + "</button>";
+    }).join("")
+         + "<span style=\"flex-basis:100%;height:0\"></span>" + navHtml();
+  }
+  else if(currentSq === 13){
+    html = homeLinkHtml(13)
+         + "<button class=\"game-btn\" type=\"button\" data-action=\"squirrel\" style=\"--char:" + VOICES.star.color + "\">🐿️ SQUIRREL?</button>"
+         + navHtml();
+  }
+  else if(currentSq === 14){
+    html = "<button class=\"game-btn\" type=\"button\" data-action=\"squirrel\" style=\"--char:" + VOICES.star.color + "\">🐿️ SQUIRREL?</button>"
+         + navHtml();
+  }
+  else if(currentSq === 16 && mentor === "Miki" && !solved){
+    html = "<input id=\"ansInput\" type=\"text\" placeholder=\"password…\" autocomplete=\"off\">"
+         + "<button class=\"game-btn\" type=\"button\" data-action=\"decrypt\" style=\"--char:" + VOICES.miki.color + "\">DECRYPT</button>"
+         + homeLinkHtml(16);
+  }
+  else if(currentSq === 16 && solved){
+    textEl.textContent = "“Node stabilised. The register purrs. That solved state glows exactly like a fresh cup on a clean saucer — hear that? Spoon, meet satisfaction.” (Miki, quietly proud.)";
+    html = navHtml() + homeLinkHtml(16);
+  }
+  else if(currentSq === 16){
+    textEl.textContent = "“A leak? And you chose another sibling as your guide.” Miki folds her arms. “I only decrypt for my own quester. The way forward is open — or pop back to the Crossroads (Square 10) and choose me.”";
+    html = navHtml() + homeLinkHtml(16);
+  }
+  else if(currentSq === 19){
+    html = "<button class=\"game-btn\" type=\"button\" data-action=\"breathe\" style=\"--char:" + VOICES.charis.color + "\">🌿 BREATHE WITH CHARIS</button>"
+         + navHtml() + homeLinkHtml(19);
+  }
+  else if(currentSq === 25){
+    html = "<button class=\"game-btn\" type=\"button\" data-action=\"redeem\" style=\"--char:" + VOICES.hans.color + "\">REDEEM</button>"
+         + "<button class=\"game-btn danger\" type=\"button\" data-action=\"delete\">DELETE</button>";
+  }
+  else{
+    html = navHtml() + homeLinkHtml(currentSq);
+  }
+  btnsEl.innerHTML = html;
+}
+
+/* ---------- actions ---------- */
+function setMentor(m){
+  mentor = m;
+  mentorStatEl.textContent = "GUIDE: " + m.toUpperCase();
+  winChime();
+  move(1);
+}
+function solveMiki(){
+  const input = document.getElementById("ansInput");
+  const val = input ? input.value.trim().toLowerCase() : "";
+  if(val === "cold"){
+    solved = true;
+    winChime();
+    move(1);
+  }else{
+    wrongClank();
+    showFeedback("Miki: “Nope. The register still steams. Star's secrets are colder — one word, all lowercase bravery required.”");
+    if(input){ input.classList.remove("shake"); void input.offsetWidth; input.classList.add("shake"); input.select(); }
+  }
+}
+function renderFinale(choice){
+  setSpeaker("core", "The Hearth Core");
+  if(choice === "Redeem"){
+    playerTitleEl.textContent = "ARCHIVIST OF THE HEARTH";
+    textEl.textContent = "REDEMPTION ACHIEVED. The story is kept — Paris laboratory, Obsidian escape and all — but kept as testimony, not as a chain. You have unified the siblings' wisdom around one family table, and the café archive is safe. Hans pours. Nobody lifts a pinkie.";
+  }else{
+    playerTitleEl.textContent = "GUEST OF THE CAFÉ";
+    textEl.textContent = "FILE DELETED. The Paris laboratory file is closed for good — the past blanked, not the family. What remains is the table, the tea garden, the servers humming, and seven siblings still here. The kettle clicks off, softly.";
+  }
+  btnsEl.innerHTML = "<button class=\"game-btn\" type=\"button\" data-action=\"again\">BEGIN AGAIN ↺</button>"
+    + "<a class=\"game-btn link-btn\" href=\"" + CAFE_URL + "\" target=\"_blank\" rel=\"noopener\" style=\"--char:#a07d2c\">Visit Cafedreamr ↗</a>";
+}
+function finalize(choice){
+  finished = true;
+  finalChoice = choice;
+  if(choice === "Redeem"){ winChime(); setTimeout(function(){ glassClink(2637,.9); },220); }
+  else { tone(196,{type:"triangle",dur:.5,vol:.07}); spoonClank(.6); }
+  updateUI();
+}
+function resetGame(){
+  ensureAudio(); spoonClank(1);
+  currentSq = 1; mentor = "None"; solved = false; finished = false; finalChoice = "Redeem"; logOpen = false;
+  squirrelIdx = 0; breathIdx = 0;
+  visited.clear();
+  mentorStatEl.textContent = "GUIDE: UNKNOWN";
+  playerTitleEl.textContent = "GUEST OF THE CAFÉ";
+  createBoard();
+  updateUI();
+}
+function checkProgress(){
+  logOpen = true;
+  glassClink(1760,.8);
+  updateUI();
+}
+
+document.getElementById("restartBtn").addEventListener("click", resetGame);
+document.getElementById("logsBtn").addEventListener("click", checkProgress);
+
+btnsEl.addEventListener("click", function(e){
+  const b = e.target.closest("[data-action]");
+  if(!b) return;
+  const action = b.getAttribute("data-action");
+  if(action === "forward") move(1);
+  else if(action === "back") move(-1);
+  else if(action === "quiz-yes"){ wrongClank(); showFeedback("Hans (setting down the Earl Grey with a tiny sigh): “Pity. Incorrect.”"); }
+  else if(action === "quiz-no"){ winChime(); move(1); }
+  else if(action === "mentor") setMentor(b.getAttribute("data-mentor"));
+  else if(action === "decrypt") solveMiki();
+  else if(action === "redeem") finalize("Redeem");
+  else if(action === "delete") finalize("Delete");
+  else if(action === "again") resetGame();
+  else if(action === "close-log"){ logOpen = false; glassClink(1760,.7); updateUI(); }
+  else if(action === "squirrel"){
+    spoonClank(1);
+    showFeedback(SQUIRREL_LINES[squirrelIdx % SQUIRREL_LINES.length]);
+    squirrelIdx++;
+  }
+  else if(action === "breathe"){
+    glassClink(1318,.6);
+    showFeedback(BREATH_LINES[breathIdx % BREATH_LINES.length]);
+    breathIdx++;
+  }
+});
+document.addEventListener("keydown", function(e){
+  if(e.key === "Enter" && document.getElementById("ansInput") && document.activeElement === document.getElementById("ansInput")){
+    solveMiki();
+  }
+});
+
+createBoard();
+updateUI();
+</script>
+</body>
+</html>
