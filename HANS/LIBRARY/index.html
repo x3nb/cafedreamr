@@ -1,0 +1,1444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hans' Archives — The Magnified Library</title>
+<meta name="description" content="A deep-purple vampire library game. A bluish monocle on a wand slowly focuses the words Hans Archives, then the shelves open: place each book on its proper shelf while the Magnified Judge watches.">
+<meta name="theme-color" content="#140b22">
+<meta property="og:title" content="Hans' Archives — The Magnified Library">
+<meta property="og:description" content="The monocle focuses. The shelves open. Thirteen books, thirteen homes, one judging vampire hologram — plus a tilting bookmark reward and a daylight twin linked to Dreamr Quest.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🔍</text></svg>">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Vampiro+One&family=Klee+One:wght@400;600&display=swap');
+:root{
+  --deep:#050008; --deep2:#140b22; --plum:#2a1744; --plum2:#1a102b;
+  --violet:#7f5bff; --lav:#cbb7ff; --lav-dim:rgba(200,170,255,.4);
+  --blue:#6495ed; --blue-soft:#a9c6ff; --gold:#d4af37;
+}
+*{box-sizing:border-box}
+[hidden]{display:none !important}
+body{
+  margin:0;text-align:left;color:var(--blue-soft);
+  font-family:Georgia,'Times New Roman',serif;
+  background:radial-gradient(circle at top,#140b22,#050008) fixed,var(--deep);
+  min-height:100vh;
+}
+body.loading{overflow:hidden;height:100svh}
+button{font-family:inherit}
+h1,h2{font-family:'Vampiro One',Georgia,serif;font-weight:400}
+
+/* ================= LOADER — the monocle ================= */
+#loader{
+  position:fixed;inset:0;z-index:200;overflow:hidden;cursor:pointer;
+  background:
+    radial-gradient(ellipse 90% 65% at 50% 42%, rgba(63,47,181,.34), transparent 62%),
+    radial-gradient(circle at 50% 120%, #241058 0%, transparent 55%),
+    linear-gradient(180deg,#0d0518 0%,#050008 70%);
+  transition:opacity .7s ease;
+}
+#loader.opening{opacity:0;pointer-events:none}
+#loaderStars{position:absolute;inset:0;pointer-events:none}
+#loaderStars span{position:absolute;border-radius:50%;background:#cbb7ff;opacity:.65;animation:twinkle 2.8s ease-in-out infinite}
+@keyframes twinkle{0%,100%{opacity:.18}50%{opacity:.85}}
+.loader-vignette{position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 180px 60px rgba(2,0,6,.9)}
+.loader-stage{position:relative;height:100%;display:grid;place-items:center}
+.focus-words{position:relative;width:min(94vw,780px);text-align:center;transform:translateY(-3vh);pointer-events:none}
+.blur-words,.sharp-words{display:flex;flex-direction:column;align-items:center;gap:.35rem}
+.sharp-words{position:absolute;inset:0;
+  -webkit-mask-image:radial-gradient(circle var(--maskR,132px) at var(--lensX,50%) var(--lensY,50%),#000 0%,#000 52%,transparent 72%);
+          mask-image:radial-gradient(circle var(--maskR,132px) at var(--lensX,50%) var(--lensY,50%),#000 0%,#000 52%,transparent 72%);}
+.word-hans{font-family:'Vampiro One',serif;font-size:clamp(4.4rem,15vw,9.5rem);line-height:.95;letter-spacing:.04em}
+.word-arch{font-family:'Vampiro One',serif;font-size:clamp(2.3rem,8.5vw,5rem);line-height:1;letter-spacing:.24em;text-indent:.24em}
+.blur-words .word-hans,.blur-words .word-arch{color:#8f7bd8;text-shadow:0 0 26px rgba(127,91,255,.5)}
+.sharp-words .word-hans,.sharp-words .word-arch{color:#f1e9ff;text-shadow:0 0 14px rgba(170,140,255,.85),0 0 46px rgba(127,91,255,.65)}
+.word-flourish{width:min(46vw,340px);height:3px;border-radius:2px;background:linear-gradient(90deg,transparent,var(--gold),transparent);opacity:.85}
+.monocle-wrap{
+  position:absolute;left:50%;top:50%;width:clamp(250px,40vw,340px);z-index:3;pointer-events:none;
+  filter:drop-shadow(0 22px 30px rgba(80,50,220,.45)) drop-shadow(0 0 26px rgba(120,90,255,.35));
+  will-change:transform;
+}
+.monocle-wrap svg{display:block;width:100%;height:auto}
+.loader-bottom{
+  position:absolute;left:50%;bottom:8vh;transform:translateX(-50%);width:min(440px,78vw);
+  display:flex;flex-direction:column;align-items:center;gap:10px;z-index:4;
+}
+#loaderStatus{font-style:italic;color:var(--lav);font-size:1rem;letter-spacing:.04em;text-align:center}
+.loader-progress{width:100%;height:5px;border-radius:3px;background:rgba(200,170,255,.18);overflow:hidden;box-shadow:inset 0 0 0 1px rgba(200,170,255,.22)}
+#loaderBar{height:100%;width:0%;border-radius:3px;background:linear-gradient(90deg,#5a3fd6,#9a86ff,var(--gold))}
+#loaderPct{font-size:.78rem;letter-spacing:.28em;color:rgba(203,183,255,.8)}
+.loader-skip{
+  position:absolute;right:22px;bottom:22px;z-index:5;background:rgba(20,8,40,.55);color:var(--lav);
+  border:1px solid var(--lav-dim);border-radius:999px;padding:9px 18px;font-style:italic;font-size:.92rem;cursor:pointer;
+  opacity:0;pointer-events:none;transition:opacity .6s ease,background .25s ease;
+}
+.loader-skip.show{opacity:1;pointer-events:auto}
+.loader-skip:hover{background:rgba(63,47,181,.65);color:#fff}
+.loader-title{position:absolute;top:3.2vh;left:0;right:0;text-align:center;color:rgba(203,183,255,.55);font-style:italic;font-size:.82rem;letter-spacing:.14em;z-index:4;pointer-events:none}
+
+/* ================= BALCONY (original) ================= */
+#balcony{
+  background:linear-gradient(180deg,#3f2fb5,#050008);
+  border-bottom:2px solid rgba(200,170,255,.4);
+  padding:18px 22px 14px;position:relative;z-index:5;
+}
+.balcony-inner{max-width:1180px;margin:0 auto;display:flex;gap:20px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}
+#hansIntro{display:flex;gap:18px;align-items:center;min-width:min(420px,100%)}
+.avatar-wrap{width:92px;height:92px;flex:0 0 auto;border-radius:50%;overflow:hidden;
+  background:radial-gradient(circle at top,#7f5bff,#2a1744);box-shadow:0 0 20px rgba(160,120,255,.7),inset 0 0 14px rgba(0,0,0,.45)}
+.avatar-wrap svg{width:100%;height:100%;display:block}
+#hansIntro h1{margin:0 0 4px;font-size:1.55rem;color:#e6dcff;letter-spacing:.06em;text-shadow:0 0 16px rgba(140,110,255,.6)}
+#hansIntro h1 span{font-size:.95rem;color:var(--lav);letter-spacing:.14em}
+#dialogue{margin:2px 0 0;max-width:540px;font-style:italic;color:#e9e2ff;line-height:1.45;font-size:1.02rem}
+#progressLine{margin:6px 0 0;font-size:.82rem;color:var(--blue);letter-spacing:.06em}
+.balcony-actions{display:flex;gap:8px;flex-wrap:wrap;padding-top:8px}
+.balcony-actions button{
+  background:rgba(10,4,24,.55);color:var(--lav);border:1px solid var(--lav-dim);border-radius:999px;
+  padding:8px 15px;cursor:pointer;font-size:.88rem;font-style:italic;transition:all .25s ease;
+}
+.balcony-actions button:hover{background:rgba(127,91,255,.45);color:#fff;box-shadow:0 0 14px rgba(160,120,255,.5)}
+
+/* ================= STAGE ================= */
+#stage{
+  max-width:1240px;margin:0 auto;padding:20px 20px 8px;display:grid;
+  grid-template-columns:minmax(0,1fr) 272px;gap:22px;align-items:start;position:relative;
+}
+.howto{margin:0 0 14px;font-style:italic;color:rgba(203,183,255,.85);font-size:.95rem}
+.shelves-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+.shelf-col{display:flex;flex-direction:column;gap:16px}
+.shelf{
+  border:2px solid var(--lav-dim);border-radius:12px;padding:12px 12px 8px;position:relative;
+  background:linear-gradient(180deg,#2a1744,#1a102b);min-height:158px;cursor:pointer;
+  transition:border-color .25s ease,box-shadow .25s ease,background .25s ease;
+}
+.shelf:hover{border-color:rgba(212,175,55,.65)}
+.shelf:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.shelves-grid.picking .shelf{animation:shelfPulse 1.8s ease-in-out infinite}
+@keyframes shelfPulse{0%,100%{border-color:var(--lav-dim)}50%{border-color:rgba(212,175,55,.75)}}
+.shelf.drop-hint{border-color:var(--gold);box-shadow:0 0 22px rgba(212,175,55,.45);background:linear-gradient(180deg,#38205c,#221238)}
+.shelf.shake{animation:shake .4s ease}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.shelf-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:8px}
+.shelf-head h2{margin:0;font-size:1.02rem;color:var(--lav);letter-spacing:.03em}
+.shelf-count{font-size:.72rem;color:var(--blue);white-space:nowrap;letter-spacing:.05em}
+.shelf-books{display:flex;align-items:flex-end;gap:5px;min-height:122px;padding:0 4px;overflow-x:auto;overflow-y:hidden}
+.shelf-plank{height:12px;margin-top:2px;border-radius:3px;background:linear-gradient(180deg,#5a4370,#2c1b45);box-shadow:0 6px 10px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.14)}
+.spine{
+  flex:0 0 auto;border-radius:3px 3px 2px 2px;position:relative;cursor:default;
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:inset 3px 0 0 rgba(255,255,255,.16),inset -4px 0 0 rgba(0,0,0,.32),1px 0 2px rgba(0,0,0,.5);
+}
+.spine-title{writing-mode:vertical-rl;font-size:.62rem;letter-spacing:.08em;color:rgba(255,246,220,.92);text-transform:uppercase;padding:8px 0;max-height:100%;overflow:hidden}
+.spine-band{position:absolute;left:3px;right:3px;bottom:9px;height:2px;background:rgba(255,225,150,.75)}
+.spine.placed-pop{animation:popIn .5s ease}
+@keyframes popIn{0%{transform:scale(.6) translateY(14px);opacity:.3}60%{transform:scale(1.08)}100%{transform:scale(1);opacity:1}}
+.placeholder{
+  flex:0 0 auto;width:42px;height:118px;border:2px dashed rgba(200,170,255,.45);border-radius:4px;
+  display:flex;align-items:center;justify-content:center;color:rgba(203,183,255,.65);font-size:1.1rem;
+  background:rgba(127,91,255,.07);animation:placeholderGlow 2.6s ease-in-out infinite;
+}
+@keyframes placeholderGlow{0%,100%{opacity:.65}50%{opacity:1;border-color:rgba(212,175,55,.65)}}
+.shelf.locked{cursor:not-allowed}
+.shelf.locked .placeholder{display:none}
+.lock-veil{
+  position:absolute;inset:0;border-radius:12px;z-index:2;display:flex;flex-direction:column;gap:4px;
+  align-items:center;justify-content:center;background:rgba(8,2,20,.72);backdrop-filter:blur(1px);
+  color:var(--lav);font-style:italic;font-size:.92rem;text-align:center;padding:12px;
+}
+.lock-veil .lock-icon{font-size:1.7rem;filter:grayscale(.25)}
+.shelf.unlocked{border-color:rgba(212,175,55,.85);box-shadow:0 0 24px rgba(212,175,55,.35)}
+.shelf.unlocked .shelf-head h2{color:#ffe9a8}
+.sparkle{position:absolute;color:var(--gold);pointer-events:none;animation:sparkleRise 2.2s ease-out forwards;z-index:6;text-shadow:0 0 10px rgba(212,175,55,.9)}
+@keyframes sparkleRise{0%{opacity:0;transform:translateY(8px) scale(.6) rotate(0deg)}18%{opacity:1}100%{opacity:0;transform:translateY(-56px) scale(1.25) rotate(70deg)}}
+
+/* ---- hologram Hans (the Magnified Judge) ---- */
+#hologramPanel{position:sticky;top:18px;text-align:center}
+.holo-frame{
+  position:relative;border:2px solid rgba(200,170,255,.45);border-radius:16px;overflow:hidden;
+  background:radial-gradient(ellipse at 50% 18%,rgba(127,91,255,.35),rgba(10,3,26,.9) 72%);
+  box-shadow:0 0 28px rgba(140,105,255,.4),inset 0 0 40px rgba(60,30,140,.5);
+  animation:holoFloat 6s ease-in-out infinite;
+}
+@keyframes holoFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.holo-frame svg{display:block;width:100%;height:auto;filter:drop-shadow(0 0 10px rgba(150,120,255,.55))}
+.holo-scan{position:absolute;inset:0;pointer-events:none;
+  background:repeating-linear-gradient(0deg,transparent 0 3px,rgba(180,160,255,.05) 3px 4px);
+  animation:holoFlicker 4.2s steps(1) infinite}
+@keyframes holoFlicker{0%,93%,96.5%,100%{opacity:1}94.5%,95.5%{opacity:.35}}
+#hologramPanel.reacting .holo-frame{animation:holoReact .55s ease}
+@keyframes holoReact{0%{transform:scale(1.05) translateX(-5px)}100%{transform:scale(1) translateX(0)}}
+#hologramPanel.pleased .holo-frame{box-shadow:0 0 38px rgba(212,175,55,.55),inset 0 0 40px rgba(60,30,140,.5)}
+.hans-eyes{transform-box:fill-box;transform-origin:center;animation:blink 5.4s infinite}
+@keyframes blink{0%,94%,100%{transform:scaleY(1)}96%{transform:scaleY(.08)}}
+.holo-caption{margin:8px 0 0;font-style:italic;color:var(--lav);font-size:.88rem}
+.memory-panel{margin-top:10px;border:1px dashed var(--lav-dim);border-radius:10px;padding:9px 12px;font-size:.85rem;color:var(--blue-soft);background:rgba(20,10,40,.5)}
+.memory-panel b{color:#ffe9a8}
+.memory-panel span{font-size:.74rem;color:rgba(169,198,255,.75);font-style:italic}
+
+/* ================= CARRIER ================= */
+#carrierWrap{position:sticky;bottom:10px;z-index:40;padding:0 16px 12px;pointer-events:none}
+#carrier{
+  pointer-events:auto;max-width:920px;margin:0 auto;border:2px solid rgba(200,170,255,.6);border-radius:14px;
+  background:linear-gradient(180deg,rgba(58,32,96,.96),rgba(24,10,46,.97));
+  box-shadow:0 14px 34px rgba(0,0,0,.65),0 0 22px rgba(127,91,255,.3);
+  padding:10px 16px 12px;
+}
+.carrier-label{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:.85rem;color:var(--lav);letter-spacing:.05em;margin-bottom:8px}
+.carrier-label .hint{font-style:italic;color:rgba(169,198,255,.85);letter-spacing:0}
+#carrierBooks{display:flex;gap:12px;justify-content:center;align-items:flex-end;flex-wrap:wrap;min-height:138px}
+.carrier-book{
+  width:96px;height:134px;flex:0 0 auto;border:none;cursor:grab;position:relative;border-radius:4px 9px 9px 4px;
+  background:linear-gradient(155deg,var(--b1),var(--b2));color:#fdf3d8;padding:10px 8px 8px 14px;
+  display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;
+  box-shadow:inset 5px 0 0 rgba(255,255,255,.16),inset -6px 0 0 rgba(0,0,0,.3),3px 6px 12px rgba(0,0,0,.55);
+  transition:transform .25s ease,box-shadow .25s ease,outline-color .25s ease;outline:3px solid transparent;outline-offset:2px;
+}
+.carrier-book:hover{transform:translateY(-8px) rotate(-1.2deg);box-shadow:inset 5px 0 0 rgba(255,255,255,.2),inset -6px 0 0 rgba(0,0,0,.3),3px 10px 20px rgba(0,0,0,.6),0 0 16px rgba(180,150,255,.45)}
+.carrier-book.selected{outline-color:var(--gold);transform:translateY(-12px) rotate(-2deg);box-shadow:0 0 0 2px rgba(212,175,55,.35),3px 12px 22px rgba(0,0,0,.65),0 0 20px rgba(212,175,55,.5)}
+.carrier-book.dragging{opacity:.45}
+.carrier-book.new-book{animation:popIn .55s ease}
+.carrier-book.wrong-wobble{animation:wobble .45s ease}
+@keyframes wobble{0%,100%{transform:rotate(0)}20%{transform:rotate(-5deg) translateY(-4px)}45%{transform:rotate(4deg)}70%{transform:rotate(-3deg)}}
+.cover-motif{font-size:1.25rem;line-height:1}
+.cover-title{font-size:.8rem;font-weight:700;line-height:1.25;letter-spacing:.02em}
+.cover-author{margin-top:auto;font-size:.58rem;letter-spacing:.18em;text-transform:uppercase;color:rgba(253,243,216,.75)}
+.cover-rule{width:34px;height:2px;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+.flying-book{margin:0;cursor:default;pointer-events:none;z-index:300}
+.carrier-empty{font-style:italic;color:rgba(203,183,255,.75);align-self:center;padding:12px}
+
+/* ================= completion / footer ================= */
+#completionBanner{
+  max-width:1240px;margin:18px auto 0;padding:20px;border:2px solid rgba(212,175,55,.75);border-radius:14px;
+  background:linear-gradient(180deg,#33205c,#180a33);text-align:center;box-shadow:0 0 30px rgba(212,175,55,.25);
+}
+#completionBanner h2{margin:0 0 8px;color:#ffe9a8;font-size:1.5rem}
+#completionBanner p{margin:0 auto 14px;max-width:640px;font-style:italic;line-height:1.5;color:#e9e2ff}
+.banner-btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.banner-btns button,.banner-btns a{
+  background:rgba(10,4,24,.6);color:var(--lav);border:1px solid var(--lav-dim);border-radius:999px;
+  padding:9px 17px;cursor:pointer;font-size:.92rem;font-style:italic;text-decoration:none;transition:all .25s ease;
+}
+.banner-btns button:hover,.banner-btns a:hover{background:rgba(127,91,255,.5);color:#fff;box-shadow:0 0 16px rgba(160,120,255,.55)}
+.lib-footer{text-align:center;font-size:.82rem;color:rgba(169,198,255,.7);padding:6px 16px 110px;font-style:italic}
+.lib-footer a{color:var(--lav)}
+
+/* ---- Hans portrait modes: official hologram photo <-> vector Hans ---- */
+.holo-frame img.holo-photo{display:none;width:100%;height:auto}
+#hologramPanel.mode-image img.holo-photo{display:block}
+#hologramPanel.mode-image svg.holo-svg{display:none}
+.avatar-wrap img.avatar-photo{display:none;width:100%;height:100%;object-fit:cover;object-position:center 16%}
+.avatar-wrap.mode-image img.avatar-photo{display:block}
+.avatar-wrap.mode-image svg{display:none}
+.hans-mode-btns{display:flex;gap:6px;justify-content:center;margin-top:9px;flex-wrap:wrap}
+.hans-mode-btns button{
+  background:rgba(10,4,24,.5);color:var(--lav);border:1px solid var(--lav-dim);border-radius:999px;
+  padding:6px 12px;font-size:.78rem;font-style:italic;cursor:pointer;transition:all .25s ease}
+.hans-mode-btns button:hover{background:rgba(127,91,255,.45);color:#fff}
+.hans-mode-btns button[aria-pressed="true"]{background:#5a3fd6;color:#fff;border-color:#9a86ff}
+.holo-speech{
+  margin:10px auto 0;max-width:268px;background:rgba(22,9,48,.78);border:1px solid var(--lav-dim);
+  border-radius:14px;padding:9px 13px;font-style:italic;color:#e9e2ff;font-size:.88rem;line-height:1.42}
+.holo-speech .who{display:block;font-size:.66rem;letter-spacing:.24em;font-style:normal;color:var(--gold);margin-bottom:2px}
+
+/* ---- Hans' reward bookmark : layered 3D, tilts under your cursor ---- */
+.bookmark-stage{perspective:950px;display:flex;flex-direction:column;align-items:center;margin:16px 0 4px}
+.bookmark-float{animation:bookmarkFloat 4.6s ease-in-out infinite}
+@keyframes bookmarkFloat{0%,100%{transform:translateY(0) rotate(-1.2deg)}50%{transform:translateY(-9px) rotate(1.4deg)}}
+.bookmark-3d{
+  --bm1:#4b2f9e;--bm2:#1c144d;--shineX:30%;
+  position:relative;width:152px;transform-style:preserve-3d;transition:transform .22s ease-out;
+  filter:drop-shadow(0 18px 22px rgba(0,0,0,.55));cursor:grab;
+}
+.bookmark-3d.tier-perfect{--bm1:#c49a4a;--bm2:#6e4f13}
+.bookmark-3d.tier-shelver{--bm1:#1f7a68;--bm2:#0d3830}
+.bookmark-medallion{
+  width:78px;height:78px;margin:0 auto;border-radius:50%;position:relative;z-index:3;
+  display:flex;align-items:center;justify-content:center;font-size:2rem;
+  background:radial-gradient(circle at 36% 30%,#aebfff,#3b2a8f 58%,#191036);
+  border:3px solid var(--gold);box-shadow:inset 0 0 0 3px rgba(230,205,130,.35),0 4px 10px rgba(0,0,0,.5);
+  transform:translateZ(42px);
+}
+.bm-cup{
+  position:absolute;right:-16px;bottom:-8px;font-size:1.35rem;
+  transform:translateZ(34px) rotate(-8deg);filter:drop-shadow(0 3px 5px rgba(0,0,0,.5));
+}
+.bookmark-ribbon{
+  margin-top:-16px;height:196px;position:relative;z-index:1;transform:translateZ(10px);
+  background:linear-gradient(180deg,var(--bm1),var(--bm2));
+  clip-path:polygon(0 0,100% 0,100% 100%,50% 87%,0 100%);
+  display:flex;flex-direction:column;align-items:center;padding:38px 14px 0;gap:7px;text-align:center;
+  box-shadow:inset 0 0 0 2px rgba(212,175,55,.5);
+}
+.bookmark-ribbon::before{content:"";position:absolute;inset:7px;border:1.5px solid rgba(255,233,168,.55);clip-path:polygon(0 0,100% 0,100% 100%,50% 89%,0 100%);pointer-events:none}
+.bm-tier{font-family:'Vampiro One',serif;color:#ffe9a8;font-size:1rem;line-height:1.3;letter-spacing:.03em}
+.bm-rule{width:44px;height:2px;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+.bm-sub{font-size:.6rem;letter-spacing:.3em;color:rgba(255,240,200,.85)}
+.bookmark-tassel{
+  width:30px;height:48px;margin:-4px auto 0;transform-origin:50% 0;transform:translateZ(20px);
+  background:repeating-linear-gradient(90deg,#8a6bc0 0 3px,#5a3fd6 3px 6px);
+  clip-path:polygon(12% 0,88% 0,100% 78%,50% 100%,0 78%);
+  animation:tasselSwing 3.8s ease-in-out infinite;
+}
+@keyframes tasselSwing{0%,100%{transform:translateZ(20px) rotate(-5deg)}50%{transform:translateZ(20px) rotate(6deg)}}
+.bookmark-shine{
+  position:absolute;inset:-6% -14%;z-index:4;pointer-events:none;transform:translateZ(64px);
+  background:radial-gradient(circle at var(--shineX,30%) 22%,rgba(255,255,255,.34),transparent 46%);
+}
+.bookmark-caption{margin:10px 0 0;font-size:.82rem;font-style:italic;color:rgba(233,226,255,.8);max-width:420px}
+
+/* ================= DAYLIGHT : the Cafedreamr twin ================= */
+body.daylight{background:radial-gradient(circle at top,#f8ecd0,#ead9b4) fixed,#f3e9d2;color:#4b2e2a}
+body.daylight #loader{background:radial-gradient(ellipse 90% 65% at 50% 42%,rgba(212,175,55,.4),transparent 62%),radial-gradient(circle at 50% 120%,#e8d5a8 0%,transparent 55%),linear-gradient(180deg,#f8ecd2,#ead9b4)}
+body.daylight .loader-vignette{box-shadow:inset 0 0 150px 40px rgba(150,110,50,.35)}
+body.daylight .loader-title{color:rgba(111,74,42,.75)}
+body.daylight .blur-words .word-hans,body.daylight .blur-words .word-arch{color:#b08a54;text-shadow:0 0 22px rgba(212,175,55,.6)}
+body.daylight .sharp-words .word-hans,body.daylight .sharp-words .word-arch{color:#3b235e;text-shadow:0 0 12px rgba(212,175,55,.45),0 0 40px rgba(150,110,50,.35)}
+body.daylight #loaderStatus{color:#6f4e37}
+body.daylight .loader-progress{background:rgba(111,74,42,.2);box-shadow:inset 0 0 0 1px rgba(111,74,42,.25)}
+body.daylight #loaderPct{color:rgba(111,74,42,.8)}
+body.daylight .loader-skip{background:rgba(255,248,230,.7);color:#6f4e37;border-color:rgba(111,74,42,.45)}
+body.daylight .loader-skip:hover{background:#4b2e2a;color:#fff8e6}
+body.daylight #balcony{background:linear-gradient(180deg,#f6ecd2,#e6d2a4);border-bottom:4px double #6f4e37}
+body.daylight #hansIntro h1{color:#4b2e2a;text-shadow:none}
+body.daylight #hansIntro h1 span{color:#8a6d4b}
+body.daylight #dialogue{color:#35251d}
+body.daylight #progressLine{color:#8a6d4b}
+body.daylight .balcony-actions button{background:rgba(255,248,230,.75);color:#6f4e37;border-color:rgba(111,74,42,.5)}
+body.daylight .balcony-actions button:hover{background:#4b2e2a;color:#fff8e6;box-shadow:0 0 14px rgba(212,175,55,.5)}
+body.daylight .avatar-wrap{box-shadow:0 0 18px rgba(212,175,55,.65),inset 0 0 12px rgba(111,74,42,.25)}
+body.daylight .howto{color:rgba(111,74,42,.9)}
+body.daylight .shelf{background:linear-gradient(180deg,#fff8e6,#f1e3c2);border-color:rgba(138,109,75,.65)}
+body.daylight .shelf-head h2{color:#4b2e2a}
+body.daylight .shelf-count{color:#8a6d4b}
+body.daylight .shelf-plank{background:linear-gradient(180deg,#96754e,#5f4630)}
+body.daylight .placeholder{border-color:rgba(111,74,42,.5);color:rgba(111,74,42,.7);background:rgba(212,175,55,.08)}
+body.daylight .lock-veil{background:rgba(246,236,212,.88);color:#4b2e2a}
+body.daylight .holo-frame{border-color:rgba(138,109,75,.7);background:radial-gradient(ellipse at 50% 18%,rgba(212,175,55,.28),rgba(250,240,214,.94) 75%);box-shadow:0 0 24px rgba(212,175,55,.4)}
+body.daylight .holo-caption{color:#6f4e37}
+body.daylight .holo-speech{background:rgba(255,248,230,.9);border-color:rgba(138,109,75,.6);color:#4b2e2a}
+body.daylight .memory-panel{background:rgba(255,248,230,.8);border-color:rgba(138,109,75,.55);color:#4b2e2a}
+body.daylight .memory-panel b{color:#7a5a12}
+body.daylight .memory-panel span{color:rgba(111,74,42,.8)}
+body.daylight .hans-mode-btns button{background:rgba(255,248,230,.75);color:#6f4e37;border-color:rgba(111,74,42,.5)}
+body.daylight .hans-mode-btns button[aria-pressed="true"]{background:#4b2e2a;color:#fff8e6;border-color:#4b2e2a}
+body.daylight #carrier{background:linear-gradient(180deg,#fff8e6,#ecd9ae);border-color:#8a6d4b;box-shadow:0 14px 30px rgba(111,74,42,.35)}
+body.daylight .carrier-label{color:#4b2e2a}
+body.daylight .carrier-label .hint{color:#8a6d4b}
+body.daylight #completionBanner{background:linear-gradient(180deg,#fff8e6,#f1e3c2);border-color:rgba(176,141,62,.85)}
+body.daylight #completionBanner h2{color:#6f4e37}
+body.daylight #completionBanner p{color:#4b2e2a}
+body.daylight .bookmark-caption{color:rgba(75,46,42,.8)}
+body.daylight .banner-btns button,body.daylight .banner-btns a{background:rgba(255,248,230,.8);color:#6f4e37;border-color:rgba(111,74,42,.5)}
+body.daylight .banner-btns button:hover,body.daylight .banner-btns a:hover{background:#4b2e2a;color:#fff8e6}
+body.daylight .lib-footer{color:rgba(111,74,42,.85)}
+body.daylight .lib-footer a{color:#4b2e2a}
+
+/* ---- Hans speaking: glow, one beep, carrier ducks, toast ---- */
+#carrier{transition:transform .6s ease,opacity .6s ease}
+#carrier.carrier-duck{transform:translateY(14px) scale(.985);opacity:.78}
+.hans-glow{animation:hansGlow 1.35s ease-in-out 2}
+@keyframes hansGlow{
+  0%,100%{text-shadow:none;box-shadow:none}
+  50%{text-shadow:0 0 14px rgba(212,175,55,.9),0 0 30px rgba(150,110,255,.7);
+      box-shadow:0 0 22px rgba(150,110,255,.45)}
+}
+.hans-toast{
+  position:fixed;left:50%;bottom:196px;transform:translateX(-50%) translateY(10px);z-index:120;
+  width:min(560px,calc(100vw - 32px));pointer-events:none;opacity:0;
+  background:rgba(24,10,48,.92);border:1.5px solid rgba(212,175,55,.75);border-radius:16px;
+  padding:11px 18px 12px;color:#f1e9ff;font-style:italic;font-size:.98rem;line-height:1.45;text-align:center;
+  box-shadow:0 12px 34px rgba(0,0,0,.6),0 0 24px rgba(150,110,255,.45);
+  transition:opacity .35s ease,transform .35s ease;
+}
+.hans-toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.hans-toast .who{
+  display:block;font-style:normal;font-size:.66rem;letter-spacing:.3em;color:var(--gold);margin-bottom:3px}
+body.daylight .hans-toast{background:rgba(255,248,230,.96);color:#4b2e2a;border-color:rgba(176,141,62,.85)}
+
+/* ---- next-shelf anchor ---- */
+.shelf.next-shelf{border-color:var(--gold);animation:nextPulse 1.8s ease-in-out infinite}
+@keyframes nextPulse{
+  0%,100%{box-shadow:0 0 0 2px rgba(212,175,55,.3),0 0 18px rgba(212,175,55,.35)}
+  50%{box-shadow:0 0 0 3px rgba(212,175,55,.55),0 0 30px rgba(212,175,55,.6)}}
+.next-tag{
+  position:absolute;top:-13px;right:12px;z-index:4;background:#d4af37;color:#241040;
+  font-size:.68rem;font-weight:700;letter-spacing:.08em;padding:3px 10px;border-radius:999px;
+  box-shadow:0 4px 10px rgba(0,0,0,.45);animation:nextBob 1.6s ease-in-out infinite;pointer-events:none}
+@keyframes nextBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+
+@media (max-width:980px){
+  #stage{grid-template-columns:1fr}
+  #hologramPanel{position:static;order:-1}
+  .holo-frame{max-width:300px;margin:0 auto}
+}
+@media (max-width:720px){
+  .shelves-grid{grid-template-columns:1fr}
+  #hansIntro h1{font-size:1.3rem}
+  .avatar-wrap{width:72px;height:72px}
+  .loader-skip{right:50%;transform:translateX(50%);bottom:16px}
+  .loader-bottom{bottom:13vh}
+  .lib-footer{padding-bottom:190px}
+}
+@media (prefers-reduced-motion:reduce){
+  .holo-frame,.hans-eyes,.shelves-grid.picking .shelf,.placeholder{animation:none}
+}
+</style>
+</head>
+<body class="loading">
+<noscript><style>#loader{display:none}body.loading{overflow:auto;height:auto}</style><p style="padding:20px;font-family:Georgia,serif;color:#cbb7ff">🔍 Hans' Library needs JavaScript to open its shelves — please enable it and return.</p></noscript>
+<!-- ============ LOADER : the monocle tries to focus ============ -->
+<div id="loader" role="dialog" aria-label="Hans Archives loading">
+  <div id="loaderStars" aria-hidden="true"></div>
+  <div class="loader-vignette" aria-hidden="true"></div>
+  <p class="loader-title">— the Archives are being dusted —</p>
+
+  <div class="loader-stage">
+    <div class="focus-words" id="focusWords">
+      <div class="blur-words" id="blurWords">
+        <div class="word-hans">Hans</div>
+        <div class="word-flourish"></div>
+        <div class="word-arch">Archives</div>
+      </div>
+      <div class="sharp-words" aria-hidden="true">
+        <div class="word-hans">Hans</div>
+        <div class="word-flourish"></div>
+        <div class="word-arch">Archives</div>
+      </div>
+    </div>
+
+    <div class="monocle-wrap" id="monocleWrap" aria-hidden="true">
+      <svg viewBox="0 0 380 320" role="img" aria-label="A bluish-deep purple monocle held by a wand">
+        <defs>
+          <radialGradient id="monoGlass" cx="40%" cy="34%" r="78%">
+            <stop offset="0%" stop-color="#d7e4ff" stop-opacity=".30"/>
+            <stop offset="38%" stop-color="#8ea9f5" stop-opacity=".18"/>
+            <stop offset="72%" stop-color="#4b3aa8" stop-opacity=".10"/>
+            <stop offset="100%" stop-color="#24135e" stop-opacity=".22"/>
+          </radialGradient>
+          <linearGradient id="monoRim" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#aebfff"/>
+            <stop offset="34%" stop-color="#3b2a8f"/>
+            <stop offset="62%" stop-color="#7a68e8"/>
+            <stop offset="100%" stop-color="#191036"/>
+          </linearGradient>
+          <linearGradient id="monoWand" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#6a459e"/>
+            <stop offset="55%" stop-color="#3b2266"/>
+            <stop offset="100%" stop-color="#1d0f38"/>
+          </linearGradient>
+          <radialGradient id="monoGem" cx="38%" cy="32%" r="80%">
+            <stop offset="0%" stop-color="#e7ccff"/>
+            <stop offset="45%" stop-color="#8a5fe8"/>
+            <stop offset="100%" stop-color="#2b1659"/>
+          </radialGradient>
+        </defs>
+        <!-- the wand / stick -->
+        <path d="M214 204 L242 224 L332 288 L319 304 L224 240 Z" fill="url(#monoWand)" stroke="#120826" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M252 235 L264 246 L254 260 L242 249 Z" fill="#d4af37" opacity=".9"/>
+        <path d="M284 258 L296 269 L286 283 L274 272 Z" fill="#d4af37" opacity=".9"/>
+        <circle cx="339" cy="297" r="14" fill="url(#monoGem)" stroke="#d4af37" stroke-width="3"/>
+        <!-- a delicate chain curling away from the rim -->
+        <path d="M92 62 C44 10 6 34 22 76 C30 98 52 96 58 80" fill="none" stroke="#c9a94e" stroke-width="3" stroke-linecap="round" stroke-dasharray="1 9"/>
+        <!-- glass + rim -->
+        <circle cx="150" cy="150" r="102" fill="url(#monoGlass)" stroke="url(#monoRim)" stroke-width="17"/>
+        <circle cx="150" cy="150" r="91" fill="none" stroke="#d4af37" stroke-width="2.5" opacity=".8"/>
+        <ellipse cx="112" cy="102" rx="46" ry="15" transform="rotate(-28 112 102)" fill="#ffffff" opacity=".32"/>
+        <path d="M96 196 A86 86 0 0 0 176 224" fill="none" stroke="#cfe0ff" stroke-width="5" stroke-linecap="round" opacity=".35"/>
+        <!-- little gold beads along the top of the rim -->
+        <circle cx="108" cy="66" r="6" fill="#d4af37"/>
+        <circle cx="150" cy="48" r="7.5" fill="#e8c766"/>
+        <circle cx="192" cy="66" r="6" fill="#d4af37"/>
+        <!-- hinge where rim meets wand -->
+        <circle cx="228" cy="221" r="11" fill="none" stroke="#d4af37" stroke-width="5"/>
+      </svg>
+    </div>
+  </div>
+
+  <div class="loader-bottom">
+    <div id="loaderStatus" aria-live="polite">Polishing the monocle…</div>
+    <div class="loader-progress"><div id="loaderBar"></div></div>
+    <div id="loaderPct">0%</div>
+  </div>
+  <button class="loader-skip" id="skipIntroBtn" type="button">enter the stacks →</button>
+</div>
+
+<!-- ============ BALCONY : Hans holds court ============ -->
+<header id="balcony">
+  <div class="balcony-inner">
+    <div id="hansIntro">
+      <div class="avatar-wrap" aria-hidden="true">
+        <img class="avatar-photo" src="images/hans-hologram.jpeg" alt="">
+        <svg viewBox="0 0 120 120">
+          <defs>
+            <linearGradient id="avCoat" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#2b4c8c"/><stop offset="100%" stop-color="#101f3d"/>
+            </linearGradient>
+            <linearGradient id="avHair" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#fff8ee"/><stop offset="100%" stop-color="#b7abc8"/>
+            </linearGradient>
+          </defs>
+          <path d="M14 120 C18 92 34 82 60 82 C86 82 102 92 106 120 Z" fill="url(#avCoat)"/>
+          <path d="M52 84 L60 104 L68 84 Z" fill="#f5efe2"/>
+          <circle cx="60" cy="100" r="2.6" fill="#d4af37"/><circle cx="60" cy="111" r="2.6" fill="#d4af37"/>
+          <rect x="52" y="62" width="16" height="18" rx="6" fill="#eeddc9"/>
+          <ellipse cx="60" cy="54" rx="26" ry="30" fill="#f3e6d6"/>
+          <path d="M60 16 C38 16 30 36 33 56 C28 70 34 80 31 94 C40 98 44 88 43 74 L77 74 C76 88 80 98 89 94 C86 80 92 70 87 56 C90 36 82 16 60 16 Z" fill="url(#avHair)"/>
+          <path d="M39 44 C46 30 56 22 62 24 C56 34 48 40 40 50 Z" fill="url(#avHair)"/>
+          <path d="M38 38 C44 30 52 28 55 34 C49 42 42 44 37 44 Z" fill="#171321"/>
+          <g class="hans-eyes">
+            <ellipse cx="50" cy="56" rx="3.6" ry="4.6" fill="#79b4ff"/>
+            <ellipse cx="70" cy="56" rx="3.6" ry="4.6" fill="#79b4ff"/>
+            <circle cx="50" cy="56" r="1.6" fill="#141c33"/><circle cx="70" cy="56" r="1.6" fill="#141c33"/>
+          </g>
+          <path d="M54 70 C58 73 63 73 67 69" fill="none" stroke="#8a4a3a" stroke-width="2.4" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div>
+        <h1>Hans’ Library <span>— THE MAGNIFIED JUDGE</span></h1>
+        <p id="dialogue" aria-live="polite">Hans: “Observe the shelves carefully. They do not lie.”</p>
+        <p id="progressLine">Shelved 0 of 8 · Tea &amp; Order: locked 🔒</p>
+      </div>
+    </div>
+    <div class="balcony-actions">
+      <button id="themeBtn" type="button">☀️ Daylight</button>
+      <button id="replayIntroBtn" type="button">🔍 Monocle again</button>
+      <button id="soundBtn" type="button">🔊 Sound on</button>
+      <button id="restartBtn" type="button">↺ Restack the carrier</button>
+    </div>
+  </div>
+</header>
+
+<!-- ============ STAGE ============ -->
+<main id="stage">
+  <section class="shelves-area" id="shelvesArea" aria-label="Library shelves">
+    <p class="howto">Drag a book onto its shelf — or tap a book, then tap its shelf. The dashed place and the title will help you. Hans is watching.</p>
+    <div class="shelves-grid" id="shelvesGrid">
+      <div class="shelf-col" id="colLeft"></div>
+      <div class="shelf-col" id="colRight"></div>
+    </div>
+  </section>
+
+  <aside id="hologramPanel" aria-label="The Magnified Judge, Hans in hologram">
+    <div class="holo-frame" id="magnifiedHans">
+      <img class="holo-photo" src="images/hans-hologram.jpeg" alt="Hans, the Magnified Judge — white wavy hair with a black front streak, blue eyes behind a monocle, holding a steaming teacup">
+      <svg class="holo-svg" viewBox="0 0 320 440" role="img" aria-label="Hans, the Magnified Judge: long white wavy hair with a black front streak, blue eyes, cobalt coat with gold buttons, holding a monocle on a wand">
+        <defs>
+          <linearGradient id="holoHair" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#fff8ee"/><stop offset="55%" stop-color="#ddd2e6"/><stop offset="100%" stop-color="#9a8fb0"/>
+          </linearGradient>
+          <linearGradient id="holoCoat" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#2b4c8c"/><stop offset="60%" stop-color="#1b3360"/><stop offset="100%" stop-color="#101f3d"/>
+          </linearGradient>
+          <radialGradient id="holoGem" cx="38%" cy="32%" r="80%">
+            <stop offset="0%" stop-color="#e7ccff"/><stop offset="45%" stop-color="#8a5fe8"/><stop offset="100%" stop-color="#2b1659"/>
+          </radialGradient>
+        </defs>
+        <!-- hair mass behind shoulders -->
+        <path d="M160 12 C84 12 58 74 66 142 C52 196 76 226 64 286 C92 306 112 272 108 224 L212 224 C208 272 228 306 256 286 C244 226 268 196 254 142 C262 74 236 12 160 12 Z" fill="url(#holoHair)"/>
+        <!-- coat -->
+        <path d="M100 440 L112 240 C126 206 146 196 160 196 C174 196 194 206 208 240 L220 440 Z" fill="url(#holoCoat)"/>
+        <path d="M146 202 L174 202 L160 290 Z" fill="#f5efe2"/>
+        <path d="M112 240 C126 206 146 196 160 196 L146 300 C128 292 116 268 112 240 Z" fill="#16294d"/>
+        <path d="M208 240 C194 206 174 196 160 196 L174 300 C192 292 204 268 208 240 Z" fill="#16294d"/>
+        <line x1="160" y1="290" x2="160" y2="440" stroke="#d4af37" stroke-width="2.5"/>
+        <circle cx="160" cy="306" r="6" fill="#d4af37"/><circle cx="160" cy="340" r="6" fill="#d4af37"/><circle cx="160" cy="374" r="6" fill="#d4af37"/><circle cx="160" cy="408" r="6" fill="#d4af37"/>
+        <!-- neck + face -->
+        <rect x="146" y="176" width="28" height="34" rx="10" fill="#eeddc9"/>
+        <ellipse cx="160" cy="130" rx="55" ry="66" fill="#f3e6d6"/>
+        <ellipse cx="112" cy="168" rx="12" ry="7" fill="#e8a0a0" opacity=".32"/>
+        <ellipse cx="208" cy="168" rx="12" ry="7" fill="#e8a0a0" opacity=".32"/>
+        <!-- white fringe + the black streak -->
+        <path d="M104 122 C102 58 132 32 160 32 C188 32 218 58 216 122 C202 84 188 68 176 76 C185 90 183 102 174 107 C170 82 150 68 137 80 C121 90 111 102 104 122 Z" fill="url(#holoHair)"/>
+        <path d="M128 42 C140 44 146 58 145 84 C144 104 138 116 132 112 C130 88 127 62 128 42 Z" fill="#171321"/>
+        <!-- side locks over the coat -->        <path d="M104 118 C92 186 102 238 88 294 C105 302 120 262 117 192 C116 158 112 132 104 118 Z" fill="url(#holoHair)"/>
+        <path d="M216 118 C228 186 218 238 232 294 C215 302 200 262 203 192 C204 158 208 132 216 118 Z" fill="url(#holoHair)"/>
+        <!-- face -->
+        <path d="M124 119 C135 112 147 111 154 116 M166 116 C173 111 185 112 196 119" fill="none" stroke="#3a3142" stroke-width="5" stroke-linecap="round"/>
+        <g class="hans-eyes">
+          <ellipse cx="139" cy="133" rx="7.5" ry="9.5" fill="#79b4ff"/>
+          <ellipse cx="181" cy="133" rx="7.5" ry="9.5" fill="#79b4ff"/>
+          <circle cx="139" cy="133" r="3.2" fill="#141c33"/><circle cx="181" cy="133" r="3.2" fill="#141c33"/>
+          <circle cx="141.5" cy="130" r="1.4" fill="#fff"/><circle cx="183.5" cy="130" r="1.4" fill="#fff"/>
+        </g>
+        <path d="M160 140 C156 152 154 158 158 162 C161 164 165 163 167 161" fill="none" stroke="#c29884" stroke-width="3" stroke-linecap="round"/>
+        <path d="M145 177 C156 184 169 182 178 172" fill="none" stroke="#8a4a3a" stroke-width="3.5" stroke-linecap="round"/>
+        <!-- monocle on its wand, raised for inspection -->
+        <path d="M238 292 L284 360" stroke="#3d2266" stroke-width="8" stroke-linecap="round"/>
+        <path d="M252 312 L262 326" stroke="#d4af37" stroke-width="5" stroke-linecap="round"/>
+        <circle cx="290" cy="367" r="9" fill="url(#holoGem)" stroke="#d4af37" stroke-width="2.5"/>
+        <circle cx="224" cy="270" r="23" fill="rgba(150,180,255,.24)" stroke="#7a68e8" stroke-width="6"/>
+        <ellipse cx="216" cy="261" rx="9" ry="3.5" transform="rotate(-28 216 261)" fill="#fff" opacity=".4"/>
+        <circle cx="244" cy="297" r="12" fill="#f3e6d6"/>
+      </svg>
+      <div class="holo-scan" aria-hidden="true"></div>
+    </div>
+    <p class="holo-caption">“The Magnified Judge” — Hans, hologram edition</p>
+    <div class="holo-speech"><span class="who">HANS · HOLOGRAM</span><span id="hologramSpeechText">“Observe the shelves carefully. They do not lie.”</span></div>
+    <div class="hans-mode-btns">
+      <button type="button" id="modeImageBtn" aria-pressed="true">🖼️ Official hologram</button>
+      <button type="button" id="modeSvgBtn" aria-pressed="false">✒️ Vector Hans</button>
+    </div>
+    <div class="memory-panel">
+      Finesse shown: <b id="finesseCount">0</b> · Eyebrow raised: <b id="eyebrowCount">0</b><br>
+      <span>Hans remembers. He always remembers.</span>
+    </div>
+  </aside>
+</main>
+
+<section id="completionBanner" hidden>
+  <h2 id="completionTitle">🫖 Tea &amp; Order, Restored</h2>
+  <p id="completionText">Every book in its place, every shelf in its order. Hans sets down the grey, smooths one gold button, and — very nearly — smiles.</p>
+  <div class="bookmark-stage" id="bookmarkStage">
+    <div class="bookmark-float">
+      <div class="bookmark-3d tier-archivist" id="rewardBookmark">
+        <div class="bookmark-medallion">🔍<span class="bm-cup">🫖</span></div>
+        <div class="bookmark-ribbon"><span class="bm-tier" id="bookmarkTier">The Archivist’s Bookmark</span><span class="bm-rule"></span><span class="bm-sub">HAN’S ARCHIVES</span></div>
+        <div class="bookmark-tassel"></div>
+        <div class="bookmark-shine"></div>
+      </div>
+    </div>
+    <p class="bookmark-caption">Your reward from Hans — hover over it (or roll slowly across). It tilts in layers, like glass in candlelight, and the little teacup rides on top.</p>
+  </div>
+  <div class="banner-btns">
+    <button id="againBtn" type="button">↺ Shelve them all again</button>
+    <button id="replayBtn2" type="button">🔍 Replay the monocle</button>
+    <a href="https://www.cafedreamr.art" target="_blank" rel="noopener">More Hans at Cafedreamr ↗</a>
+    <a href="https://www.cafedreamr.art/GRID/index.html" target="_blank" rel="noopener">☕ Dreamr Quest — the café grid ↗</a>
+  </div>
+</section>
+
+<!-- ============ CARRIER ============ -->
+<div id="carrierWrap">
+  <div id="carrier">
+    <div class="carrier-label">
+      <span>📚 Carrier — <span id="carrierCount">6 books awaiting shelves</span></span>
+      <span class="hint" id="carrierHint">Tap a book (or drag it), then tap its shelf.</span>
+    </div>
+    <div id="carrierBooks"></div>
+  </div>
+</div>
+
+<div id="hansToast" class="hans-toast" hidden><span class="who">HANS</span><span id="hansToastText"></span></div>
+
+<p class="lib-footer">Hans’ Library · balcony, hologram, and one locked shelf · more at <a href="https://www.cafedreamr.art" target="_blank" rel="noopener">cafedreamr.art</a> · shelved downstairs in <a href="https://www.cafedreamr.art/GRID/index.html" target="_blank" rel="noopener">Dreamr Quest, the café grid ↗</a></p>
+<script>
+"use strict";
+/* ================= Hans' Library — The Magnified Judge =================
+   Loader: a bluish-deep purple monocle on a wand hovers and tries to focus
+   the words "Hans" then "Archives" before the library opens.
+   Game: shelve each carrier book on its proper shelf under Hans' gaze.    */
+
+/* ---------------- sound : soft glass, pages and thocks ---------------- */
+let audioCtx = null, soundOn = true;
+function ensureAudio(){
+  try{
+    if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if(audioCtx.state === "suspended") audioCtx.resume();
+    return audioCtx;
+  }catch(e){ return null; }
+}
+function tone(freq, opts){
+  if(!soundOn) return;
+  const ctx = ensureAudio(); if(!ctx) return;
+  const o = Object.assign({type:"sine",dur:.4,vol:.07,when:0}, opts || {});
+  const t = ctx.currentTime + o.when;
+  const osc = ctx.createOscillator(), g = ctx.createGain();
+  osc.type = o.type; osc.frequency.setValueAtTime(freq, t);
+  g.gain.setValueAtTime(o.vol, t);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + o.dur);
+  osc.connect(g); g.connect(ctx.destination);
+  osc.start(t); osc.stop(t + o.dur + .05);
+}
+function glassTick(base){ base = base || 1760; tone(base,{dur:.28,vol:.05}); tone(base*1.5,{dur:.16,vol:.022}); }
+function bookThock(){ tone(174,{type:"triangle",dur:.13,vol:.09}); tone(118,{type:"sine",dur:.16,vol:.06,when:.015}); }
+function correctChime(){ bookThock(); [880,1318,1760].forEach(function(f,i){ tone(f,{dur:.45,vol:.05,when:.08+i*.07}); }); }
+function wrongClank(){ tone(196,{type:"triangle",dur:.2,vol:.07}); tone(146,{type:"triangle",dur:.26,vol:.06,when:.06}); }
+function unlockChime(){ [523,659,784,1046,1318].forEach(function(f,i){ tone(f,{dur:.55,vol:.055,when:i*.09}); tone(f*2,{dur:.18,vol:.014,when:i*.09}); }); }
+function completeChime(){ unlockChime(); [1568,2093].forEach(function(f,i){ tone(f,{dur:.6,vol:.04,when:.5+i*.12}); }); }
+
+/* ---------------- loader timeline ---------------- */
+const loaderEl = document.getElementById("loader");
+const monocleEl = document.getElementById("monocleWrap");
+const focusWordsEl = document.getElementById("focusWords");
+const blurWordsEl = document.getElementById("blurWords");
+const loaderStatusEl = document.getElementById("loaderStatus");
+const loaderBarEl = document.getElementById("loaderBar");
+const loaderPctEl = document.getElementById("loaderPct");
+const skipBtn = document.getElementById("skipIntroBtn");
+const LOADER_END = 6400, FOCUS_DONE = 5600;
+let loaderRAF = null, loaderStart = 0, loaderPaused = false, loaderDone = false, loaderT = 0, lastStatus = "";
+const reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function clamp01(x){ return Math.max(0, Math.min(1, x)); }
+function seg(t,a,b){ return clamp01((t-a)/(b-a)); }
+function easeInOut(x){ x = clamp01(x); return x < .5 ? 2*x*x : 1 - Math.pow(-2*x+2,2)/2; }
+function lerp(a,b,p){ return a + (b-a)*p; }
+
+function blurAt(t){
+  if(t < 2000) return lerp(11, 3, seg(t,0,2000));
+  if(t < 2400) return lerp(3, 1.4, seg(t,2000,2400));
+  if(t < 3000) return lerp(1.4, 6, seg(t,2400,3000));
+  if(t < 4600) return lerp(6, 2, seg(t,3000,4600));
+  return lerp(2, 0, seg(t,4600,5600));
+}
+function progressAt(t){
+  if(t < 2400) return 45 * easeInOut(seg(t,0,2400));
+  if(t < 4700) return 45 + 37 * easeInOut(seg(t,2400,4700));
+  return 82 + 18 * easeInOut(seg(t,4700,5600));
+}
+function statusAt(t){
+  if(t < 900)  return "Polishing the monocle…";
+  if(t < 1900) return "Finding “Hans”…";
+  if(t < 2400) return "Hans — almost in focus…";
+  if(t < 3600) return "Now… “Archives”…";
+  if(t < 4600) return "Nearly there. Hold still, little word.";
+  if(t < 5600) return "In focus.";
+  return "The shelves open…";
+}
+
+function renderLoader(t){
+  loaderT = t;
+  let dx, dy, rot, scale = 1, maskR = 132;
+  if(t < 2400){
+    const p = easeInOut(seg(t,0,2400)), amp = lerp(24, 5, p);
+    dx = lerp(-118, 112, p) + Math.sin(t/150) * amp;
+    dy = -50 + Math.sin(p * Math.PI * 2) * 10 + Math.sin(t/210) * (1-p) * 8;
+    rot = Math.sin(t/220) * 5;
+  } else if(t < 4700){
+    const p = easeInOut(seg(t,2400,4700)), amp = lerp(16, 4, p);
+    dx = lerp(-92, 86, p) + Math.sin(t/160) * amp;
+    dy = 46 + Math.sin(p * Math.PI * 2) * 8;
+    rot = Math.sin(t/240) * 4;
+  } else if(t < FOCUS_DONE){
+    const p = easeInOut(seg(t,4700,FOCUS_DONE));
+    dx = lerp(86, 156, p); dy = lerp(46, -10, p); rot = lerp(4, -8, p); maskR = lerp(132, 760, p);
+  } else {
+    const p = seg(t,FOCUS_DONE,LOADER_END);
+    dx = 156 + p * 26; dy = -10 - p * 8; rot = -8 - p * 6; scale = 1 + p * 1.6; maskR = 760;
+    loaderEl.style.opacity = String(clamp01(1 - p));
+  }
+  monocleEl.style.transform =
+    "translate(-50%,-50%) translate(" + dx.toFixed(1) + "px," + dy.toFixed(1) + "px) rotate(" + rot.toFixed(2) + "deg) scale(" + scale.toFixed(3) + ")";
+  blurWordsEl.style.filter = "blur(" + blurAt(t).toFixed(2) + "px)";
+  // where is the lens, really? (monocle svg lens centre = 150/380, 150/320)
+  const mr = monocleEl.getBoundingClientRect(), fr = focusWordsEl.getBoundingClientRect();
+  focusWordsEl.style.setProperty("--lensX", (mr.left + mr.width * .395 - fr.left).toFixed(1) + "px");
+  focusWordsEl.style.setProperty("--lensY", (mr.top + mr.height * .469 - fr.top).toFixed(1) + "px");
+  focusWordsEl.style.setProperty("--maskR", maskR.toFixed(0) + "px");
+  const pct = Math.round(t >= FOCUS_DONE ? 100 : progressAt(t));
+  loaderBarEl.style.width = pct + "%";
+  loaderPctEl.textContent = pct + "%";
+  const st = statusAt(t);
+  if(st !== lastStatus){ loaderStatusEl.textContent = st; lastStatus = st; }
+  if(t > 900) skipBtn.classList.add("show");
+}
+function loaderLoop(now){
+  if(loaderPaused || loaderDone) return;
+  const t = now - loaderStart;
+  renderLoader(t);
+  if(t >= LOADER_END){ finishIntro(); return; }
+  loaderRAF = requestAnimationFrame(loaderLoop);
+}
+function startLoader(){
+  loaderDone = false; loaderPaused = false;
+  loaderEl.hidden = false; loaderEl.style.opacity = "1"; loaderEl.classList.remove("opening");
+  skipBtn.classList.remove("show");
+  document.body.classList.add("loading");
+  window.scrollTo(0,0);
+  if(loaderRAF) cancelAnimationFrame(loaderRAF);
+  loaderStart = performance.now() - (reducedMotion ? 5200 : 0);
+  renderLoader(reducedMotion ? 5200 : 0);
+  loaderRAF = requestAnimationFrame(loaderLoop);
+}
+function finishIntro(){
+  if(loaderDone) return;
+  loaderDone = true; loaderPaused = false;
+  if(loaderRAF) cancelAnimationFrame(loaderRAF);
+  loaderEl.hidden = true; loaderEl.style.opacity = "1";
+  document.body.classList.remove("loading");
+  refreshNextAnchor(false);
+}
+function skipToOpen(){
+  if(loaderDone) return;
+  ensureAudio(); glassTick(2093);
+  loaderPaused = false;
+  if(loaderRAF) cancelAnimationFrame(loaderRAF);
+  const t0 = performance.now();
+  (function step(now){
+    const p = clamp01((now - t0) / 650);
+    renderLoader(FOCUS_DONE + p * (LOADER_END - FOCUS_DONE));
+    if(p < 1) requestAnimationFrame(step); else finishIntro();
+  })(t0);
+}
+loaderEl.addEventListener("click", function(){ if(!loaderDone) skipToOpen(); });
+window.__hansLoader = {
+  seek: function(ms){
+    if(loaderRAF) cancelAnimationFrame(loaderRAF);
+    loaderPaused = true; loaderDone = false;
+    loaderEl.hidden = false; loaderEl.style.opacity = "1";
+    document.body.classList.add("loading");
+    renderLoader(ms);
+    if(ms >= LOADER_END) finishIntro();
+    if(ms > 900) skipBtn.classList.add("show");
+  },
+  skip: skipToOpen
+};
+/* dust-motes / stars */
+(function makeStars(){
+  const wrap = document.getElementById("loaderStars");
+  for(let i=0;i<46;i++){
+    const s = document.createElement("span");
+    const sz = 1.5 + Math.random() * 2.6;
+    s.style.width = sz + "px"; s.style.height = sz + "px";
+    s.style.left = (Math.random()*100) + "%";
+    s.style.top = (Math.random()*100) + "%";
+    s.style.animationDelay = (-Math.random()*3) + "s";
+    wrap.appendChild(s);
+  }
+})();
+
+/* ---------------- library data (the original shelves, finished) ---------------- */
+const SHELVES = [
+  { id:"tragedies", col:"left",  icon:"🎭", title:"Shakespeare — Tragedies", pre:["Hamlet","Macbeth","King Lear"] },
+  { id:"comedies",  col:"left",  icon:"🎭", title:"Shakespeare — Comedies",  pre:["Twelfth Night","A Midsummer Night’s Dream"] },
+  { id:"classic",   col:"left",  icon:"🏛️", title:"Classic Fiction",        pre:["Paradise Lost","Inferno"] },
+  { id:"gothic",    col:"left",  icon:"🦇", title:"Gothic Fiction",          pre:["Dorian Gray"] },
+  { id:"theology",  col:"right", icon:"✦",  title:"Theology",                pre:["Summa Theologica","Confessions"] },
+  { id:"philosophy",col:"right", icon:"☯️", title:"Philosophy",              pre:["Orthodoxy"] },
+  { id:"natural",   col:"right", icon:"🌿", title:"Natural Philosophy",      pre:["Principia Mathematica"] },
+  { id:"tea",       col:"right", icon:"🫖", title:"Tea & Order",             pre:[], locked:true },
+  { id:"codes",     col:"right", icon:"🐾", title:"Siblings' Corner",        pre:[], locked:true, lockText:"Sealed until the siblings<br>send their books." }
+];
+const BOOKS = [
+  { id:"othello", title:"Othello", author:"Shakespeare", shelf:"tragedies", motif:"♜", c1:"#5e122e", c2:"#2c0818",
+    hint:"Moors, marriages and martial tragedy, dear. Somewhere with bodies would be a start — the Tragedies shelf, specifically.",
+    praise:"Othello. Tragedy, in its proper grave. Precisely." },
+  { id:"tempest", title:"The Tempest", author:"Shakespeare", shelf:"comedies", motif:"🌊", c1:"#1d4e6e", c2:"#0b2438",
+    hint:"Spirits, shipwrecks and weddings reconciled: that is a comedy, however stormy its opening. Comedies, if you please.",
+    praise:"The Tempest, filed under comedy where its forgiveness belongs. Adequate. Almost graceful." },
+  { id:"middlemarch", title:"Middlemarch", author:"George Eliot", shelf:"classic", motif:"🏛️", c1:"#4a3a16", c2:"#241a08",
+    hint:"A vast, patient, provincial classic — Classic Fiction. It has waited a century and a half; it can wait one attempt less.",
+    praise:"Middlemarch. Immensity, properly bound. The classics shelf breathes easier." },
+  { id:"frankenstein", title:"Frankenstein", author:"Mary Shelley", shelf:"gothic", motif:"⚡", c1:"#233016", c2:"#0d1808",
+    hint:"A creature stitched from longing and lightning belongs with the Gothic brooders, not the classics shelf’s good manners.",
+    praise:"Frankenstein among the Gothics. It twitches — approval, presumably." },
+  { id:"city-of-god", title:"City of God", author:"St. Augustine", shelf:"theology", motif:"🏰", c1:"#3d2b12", c2:"#1c1206",
+    hint:"Augustine argues for a city eternal — Theology, naturally. Even the title insists upon it.",
+    praise:"City of God. Theology, complete and unbothered. Augustine settles." },
+  { id:"meditations", title:"Meditations", author:"Marcus Aurelius", shelf:"philosophy", motif:"☯️", c1:"#40342a", c2:"#1c1510",
+    hint:"A Roman emperor thinking on his pillow at night: Philosophy. Marcus would approve of the order.",
+    praise:"Meditations, with the philosophers. The emperor nods, once." },
+  { id:"origin", title:"On the Origin of Species", author:"Charles Darwin", shelf:"natural", motif:"🐢", c1:"#1d4a2c", c2:"#0a2013",
+    hint:"Finches, tortoises and a theory that changed the garden: Natural Philosophy. Darwin earns the shelf.",
+    praise:"On the Origin of Species, among natural philosophy. Evolution, shelved in order. Miracles." },
+  { id:"pinkie", title:"Earl Grey & the Pinkie Question", author:"Hans", shelf:"tea", motif:"🫖", c1:"#2b4c8c", c2:"#101f3d",
+    hint:"My own treatise: tea, order, and one firmly lowered pinkie. Its shelf is the locked one you opened — Tea & Order, where you are not currently looking.",
+    praise:"Earl Grey & the Pinkie Question. My treatise, in Tea & Order, at last. …Thank you." },
+  { id:"star-squirrel", title:"A Squirrel Field Guide", author:"Star", shelf:"natural", motif:"🐿️", c1:"#7c5cbf", c2:"#3b2a6e",
+    hint:"Squirrels are small, quick, and documented by our barista in violet ink: Natural Philosophy — shelve it among the leaves and laws.",
+    praise:"A Squirrel Field Guide, by Star. Every sighting dated, every nut accounted for. Natural Philosophy approves." },
+  { id:"pearl-memoir", title:"The Night I Left Obsidian", author:"Pearl", shelf:"gothic", motif:"🌙", c1:"#4a405e", c2:"#171321",
+    hint:"Pearl’s own escape story belongs among the brooding Gothics — she survived the dark so she could shelve it.",
+    praise:"Pearl’s memoir, with the Gothics. She lived it; now it lives here, safely bound." },
+  { id:"milo-rain", title:"Reading Rain in the Tea Garden", author:"Milo", shelf:"natural", motif:"🌧️", c1:"#4a6e3a", c2:"#1c3312",
+    hint:"Milo reads weather the way Hans reads ledgers. Natural Philosophy, out among the leaves.",
+    praise:"Reading Rain in the Tea Garden. Milo nods at the clouds, correctly filed." },
+  { id:"charis-breath", title:"Breathing, Measured in White Rats", author:"Charis", shelf:"philosophy", motif:"🐀", c1:"#9d5c63", c2:"#4a2226",
+    hint:"Breath counts, rat companions, and an emperor’s worth of calm: Philosophy, where Charis practices daily.",
+    praise:"Charis’ breathing manual, with the philosophers. The rats sign as witnesses." },
+  { id:"chari-doc", title:"Behind the Glass: Watching Miki Watch", author:"Chari · documentary", shelf:"codes", motif:"🎥", c1:"#1f7a68", c2:"#0b2f28",
+    hint:"Chari made this documentary — not Miki. Miki’s own data stays private; this public film belongs on the Codes shelf Chari built for it.",
+    praise:"Chari’s documentary on Miki, at last shelved. Miki reviewed it: three redactions, one cat-ear doodle survived." }
+];
+const BOOK_BY_ID = {}; BOOKS.forEach(function(b){ BOOK_BY_ID[b.id] = b; });
+const SHELF_BY_ID = {}; SHELVES.forEach(function(s){ SHELF_BY_ID[s.id] = s; });
+const WAVE1 = ["othello","tempest","middlemarch","frankenstein","city-of-god","meditations"];
+const WAVE2 = ["origin","pinkie"];
+const WAVE3 = ["star-squirrel","pearl-memoir","milo-rain","charis-breath","chari-doc"];
+const PRE_COLORS = [
+  ["#6d1f3c","#38091c"],["#23406e","#101d38"],["#5a3a78","#2c1a44"],["#17524a","#0a2a26"],
+  ["#7a4a16","#3d2408"],["#4a2a5e","#241034"],["#8a2f2f","#451212"],["#2f5e8a","#152c44"]
+];
+
+const PERSONALITY_MISTAKES = [
+  "Honestly, even a child could have done better.",
+  "One expects a bit more finesse, dear reader.",
+  "Do try to keep up, it’s not complicated."
+];
+const PERSONALITY_SUCCESS = "Ah, at last! Some competence shines through.";
+const INITIAL_LINE = "Hans: “Observe the shelves carefully. They do not lie.”";
+
+/* ---------------- state ---------------- */
+let placed = new Set();
+let introduced = new Set();
+let attempts = {};
+let successes = 0, mistakes = 0;
+let selectedId = null, draggedId = null, anchoredBookId = null;
+let teaUnlocked = false, completed = false;
+let siblingsArrived = false, totalGoal = 8;
+let hansMode = "image", daylight = false;
+const placing = new Set();
+
+const dialogueEl = document.getElementById("dialogue");
+const progressLineEl = document.getElementById("progressLine");
+const carrierBooksEl = document.getElementById("carrierBooks");
+const carrierCountEl = document.getElementById("carrierCount");
+const carrierHintEl = document.getElementById("carrierHint");
+const shelvesGridEl = document.getElementById("shelvesGrid");
+const hologramPanelEl = document.getElementById("hologramPanel");
+const completionBannerEl = document.getElementById("completionBanner");
+const hologramSpeechEl = document.getElementById("hologramSpeechText");
+const avatarWrapEl = document.querySelector(".avatar-wrap");
+const themeBtnEl = document.getElementById("themeBtn");
+const rewardBookmarkEl = document.getElementById("rewardBookmark");
+const bookmarkStageEl = document.getElementById("bookmarkStage");
+const bookmarkTierEl = document.getElementById("bookmarkTier");
+const completionTitleEl = document.getElementById("completionTitle");
+const carrierEl = document.getElementById("carrier");
+const hansToastEl = document.getElementById("hansToast");
+const hansToastTextEl = document.getElementById("hansToastText");
+const hologramSpeechBubbleEl = document.querySelector(".holo-speech");
+let lastSpokenLine = "", lastBeepAt = 0, glowTimer = null, carrierTimer = null, toastTimer = null, toastHideTimer = null;
+let reactTimer = null;
+
+function hansBeep(){
+  /* exactly one short techie blip per new line (throttled, sound-toggle aware) */
+  if(!soundOn || !audioCtx || audioCtx.state !== "running") return;
+  const now = performance.now();
+  if(now - lastBeepAt < 1200) return;
+  lastBeepAt = now;
+  tone(1174.66, {type:"triangle", dur:.09, vol:.038});
+  tone(2349.32, {dur:.05, vol:.010});
+}
+function showHansToast(line){
+  if(!hansToastEl || !hansToastTextEl) return;
+  hansToastTextEl.textContent = line;
+  if(carrierEl){
+    const h = carrierEl.getBoundingClientRect().height;
+    hansToastEl.style.bottom = (h + 36) + "px";
+  }
+  hansToastEl.hidden = false;
+  hansToastEl.classList.remove("show");
+  void hansToastEl.offsetWidth;
+  hansToastEl.classList.add("show");
+  clearTimeout(toastTimer); clearTimeout(toastHideTimer);
+  toastTimer = setTimeout(function(){
+    hansToastEl.classList.remove("show");
+    toastHideTimer = setTimeout(function(){ hansToastEl.hidden = true; }, 380);
+  }, 4200);
+}
+function setDialogue(text, mood){
+  dialogueEl.textContent = text;
+  const line = text.replace(/^Hans(?: \([^)]*\))?:\s*/, "");
+  if(hologramSpeechEl) hologramSpeechEl.textContent = line;
+  if(text !== lastSpokenLine){
+    lastSpokenLine = text;
+    [dialogueEl, hologramSpeechBubbleEl].forEach(function(el){
+      if(el){ el.classList.remove("hans-glow"); void el.offsetWidth; el.classList.add("hans-glow"); }
+    });
+    clearTimeout(glowTimer);
+    glowTimer = setTimeout(function(){
+      [dialogueEl, hologramSpeechBubbleEl].forEach(function(el){ if(el) el.classList.remove("hans-glow"); });
+    }, 2850);
+    showHansToast(line);
+    if(carrierEl){
+      carrierEl.classList.add("carrier-duck");
+      clearTimeout(carrierTimer);
+      carrierTimer = setTimeout(function(){ carrierEl.classList.remove("carrier-duck"); }, 2850);
+    }
+    hansBeep();
+  }
+  hologramPanelEl.classList.remove("reacting","pleased");
+  if(mood){
+    void hologramPanelEl.offsetWidth;
+    hologramPanelEl.classList.add(mood === "good" ? "pleased" : "reacting");
+    clearTimeout(reactTimer);
+    reactTimer = setTimeout(function(){ hologramPanelEl.classList.remove("reacting"); }, 650);
+  }
+}
+function updateMemory(){
+  document.getElementById("finesseCount").textContent = successes;
+  document.getElementById("eyebrowCount").textContent = mistakes;
+}
+function updateProgress(){
+  const total = totalGoal;
+  progressLineEl.textContent = "Shelved " + placed.size + " of " + total +
+    (teaUnlocked ? " · Tea & Order: open 🫖" : " · Tea & Order: locked 🔒");
+  SHELVES.forEach(function(s){
+    const card = shelvesGridEl.querySelector('[data-shelf="' + s.id + '"]');
+    if(!card) return;
+    const done = s.pre.length + (placed.has(s.targetId || "") ? 1 : 0);
+    const held = s.pre.length + (card.querySelector(".placeholder") ? 1 : 0);
+    const heldEl = card.querySelector(".shelf-count");
+    if(heldEl) heldEl.textContent = done + " of " + held + " shelved";
+  });
+  const remaining = [...introduced].filter(function(id){ return !placed.has(id); }).length;
+  carrierCountEl.textContent = remaining === 0 ? "all books shelved" :
+    remaining + (remaining === 1 ? " book awaiting a shelf" : " books awaiting shelves");
+}
+function setCarrierHint(msg){ carrierHintEl.textContent = msg; }
+
+/* ---------------- next-shelf anchor ---------------- */
+function clearNextAnchor(){
+  anchoredBookId = null;
+  shelvesGridEl.querySelectorAll(".shelf.next-shelf").forEach(function(el){
+    el.classList.remove("next-shelf");
+    const t = el.querySelector(".next-tag");
+    if(t) t.remove();
+  });
+}
+function setNextShelfAnchor(bookId, scrollIfOffscreen){
+  clearNextAnchor();
+  if(!bookId || placed.has(bookId)) return;
+  const book = BOOK_BY_ID[bookId];
+  if(!book) return;
+  const card = shelvesGridEl.querySelector('[data-shelf="' + book.shelf + '"]');
+  if(!card) return;
+  anchoredBookId = bookId;
+  card.classList.add("next-shelf");
+  const tag = document.createElement("span");
+  tag.className = "next-tag";
+  tag.textContent = "▼ next shelf";
+  card.appendChild(tag);
+  if(scrollIfOffscreen){
+    const r = card.getBoundingClientRect();
+    const carrierH = carrierEl ? carrierEl.getBoundingClientRect().height + 34 : 190;
+    const visible = r.top > 70 && r.bottom < window.innerHeight - carrierH;
+    if(!visible) card.scrollIntoView({behavior: reducedMotion ? "auto" : "smooth", block: "center"});
+  }
+}
+function refreshNextAnchor(scrollIfOffscreen){
+  const el = carrierBooksEl.querySelector(".carrier-book");
+  if(el) setNextShelfAnchor(el.dataset.book, scrollIfOffscreen);
+  else clearNextAnchor();
+}
+
+/* ---------------- building shelves + carrier ---------------- */
+function spineHeight(title){
+  let h = 0; for(let i=0;i<title.length;i++) h += title.charCodeAt(i);
+  return 104 + (h % 22);
+}
+function makeSpine(title, c1, c2){
+  const d = document.createElement("div");
+  d.className = "spine";
+  d.style.width = "38px";
+  d.style.height = spineHeight(title) + "px";
+  d.style.background = "linear-gradient(180deg," + c1 + "," + c2 + ")";
+  d.innerHTML = "<span class=\"spine-title\">" + title + "</span><span class=\"spine-band\"></span>";
+  d.title = title;
+  return d;
+}
+function buildShelves(){
+  document.getElementById("colLeft").innerHTML = "";
+  document.getElementById("colRight").innerHTML = "";
+  SHELVES.forEach(function(s, si){
+    const target = BOOKS.find(function(b){ return b.shelf === s.id; });
+    s.targetId = target ? target.id : null;
+    const card = document.createElement("article");
+    card.className = "shelf" + (s.locked ? " locked" : "");
+    card.dataset.shelf = s.id;
+    card.tabIndex = 0;
+    card.setAttribute("role","button");
+    card.setAttribute("aria-label", s.title + " shelf" + (s.locked ? ", locked" : ""));
+    const head = document.createElement("div"); head.className = "shelf-head";
+    head.innerHTML = "<h2>" + s.icon + " " + s.title + (s.locked ? " (Locked)" : "") + "</h2><span class=\"shelf-count\"></span>";
+    const row = document.createElement("div"); row.className = "shelf-books";
+    s.pre.forEach(function(t, i){
+      const pair = PRE_COLORS[(si * 3 + i) % PRE_COLORS.length];
+      row.appendChild(makeSpine(t, pair[0], pair[1]));
+    });
+    if(target){
+      const ph = document.createElement("div");
+      ph.className = "placeholder";
+      ph.textContent = "?";
+      ph.title = "An empty place awaits…";
+      row.appendChild(ph);
+    }
+    const plank = document.createElement("div"); plank.className = "shelf-plank";
+    card.appendChild(head); card.appendChild(row); card.appendChild(plank);
+    if(s.locked){
+      const veil = document.createElement("div");
+      veil.className = "lock-veil";
+      veil.innerHTML = "<span class=\"lock-icon\">🔒</span><span>" + (s.lockText || "Locked by Hans.<br>Order first — tea after.") + "</span>";
+      card.appendChild(veil);
+    }
+    document.getElementById(s.col === "left" ? "colLeft" : "colRight").appendChild(card);
+  });
+}
+function shuffle(arr){
+  const a = arr.slice();
+  for(let i=a.length-1;i>0;i--){ const j = Math.floor(Math.random()*(i+1)); const t=a[i]; a[i]=a[j]; a[j]=t; }
+  return a;
+}
+function makeCarrierBook(book){
+  const b = document.createElement("button");
+  b.type = "button";
+  b.className = "carrier-book";
+  b.draggable = true;
+  b.dataset.book = book.id;
+  b.style.setProperty("--b1", book.c1);
+  b.style.setProperty("--b2", book.c2);
+  b.setAttribute("aria-label", "Shelve " + book.title + " by " + book.author);
+  b.innerHTML = "<span class=\"cover-motif\">" + book.motif + "</span>" +
+    "<span class=\"cover-title\">" + book.title + "</span>" +
+    "<span class=\"cover-rule\"></span>" +
+    "<span class=\"cover-author\">" + book.author + "</span>";
+  b.addEventListener("click", function(){
+    if(placing.has(book.id) || placed.has(book.id)) return;
+    glassTick(1320);
+    if(selectedId === book.id){ clearSelection(); setCarrierHint("Tap a book (or drag it), then tap its shelf."); }
+    else { selectBook(book.id); }
+  });
+  b.addEventListener("dragstart", function(e){
+    draggedId = book.id;
+    selectBook(book.id, true);
+    b.classList.add("dragging");
+    try{
+      e.dataTransfer.setData("text/plain", book.id);
+      e.dataTransfer.effectAllowed = "move";
+    }catch(err){}
+  });
+  b.addEventListener("dragend", function(){
+    b.classList.remove("dragging");
+    draggedId = null;
+    shelvesGridEl.querySelectorAll(".shelf.drop-hint").forEach(function(s){ s.classList.remove("drop-hint"); });
+  });
+  return b;
+}
+function buildCarrier(ids){
+  carrierBooksEl.innerHTML = "";
+  shuffle(ids).forEach(function(id){
+    introduced.add(id);
+    carrierBooksEl.appendChild(makeCarrierBook(BOOK_BY_ID[id]));
+  });
+  if(carrierBooksEl.children.length === 0){
+    const e = document.createElement("span");
+    e.className = "carrier-empty"; e.textContent = "The carrier rests, empty."; carrierBooksEl.appendChild(e);
+  }
+}
+function selectBook(id, quiet){
+  if(id !== anchoredBookId) clearNextAnchor();
+  selectedId = id;
+  carrierBooksEl.querySelectorAll(".carrier-book").forEach(function(el){
+    el.classList.toggle("selected", el.dataset.book === id);
+  });
+  shelvesGridEl.classList.add("picking");
+  if(!quiet){
+    const b = BOOK_BY_ID[id];
+    setCarrierHint("Now tap the shelf for “" + b.title + "”… (look at the spine, think of its home.)");
+  }
+}
+function clearSelection(){
+  selectedId = null;
+  carrierBooksEl.querySelectorAll(".carrier-book.selected").forEach(function(el){ el.classList.remove("selected"); });
+  shelvesGridEl.classList.remove("picking");
+}
+
+/* ---------------- placing books ---------------- */
+function flyBookTo(bookEl, targetEl, done){
+  const r1 = bookEl.getBoundingClientRect(), r2 = targetEl.getBoundingClientRect();
+  const clone = bookEl.cloneNode(true);
+  clone.classList.add("flying-book");
+  clone.style.position = "fixed";
+  clone.style.left = r1.left + "px"; clone.style.top = r1.top + "px";
+  clone.style.width = r1.width + "px"; clone.style.height = r1.height + "px";
+  clone.style.margin = "0"; clone.style.zIndex = "300";
+  document.body.appendChild(clone);
+  bookEl.style.visibility = "hidden";
+  const dx = (r2.left + r2.width/2) - (r1.left + r1.width/2);
+  const dy = (r2.top + r2.height/2) - (r1.top + r1.height/2);
+  const sx = Math.max(.26, r2.width / r1.width), sy = Math.max(.45, r2.height / r1.height);
+  requestAnimationFrame(function(){
+    clone.style.transition = "transform .62s cubic-bezier(.22,.9,.32,1), opacity .62s ease";
+    clone.style.transform = "translate(" + dx + "px," + dy + "px) scale(" + sx + "," + sy + ") rotate(-2deg)";
+  });
+  setTimeout(function(){ clone.style.opacity = "0"; }, 520);
+  setTimeout(function(){ clone.remove(); if(done) done(); }, 660);
+}
+function placeCorrect(book, shelf){
+  const bookEl = carrierBooksEl.querySelector('[data-book="' + book.id + '"]');
+  const card = shelvesGridEl.querySelector('[data-shelf="' + shelf.id + '"]');
+  const placeholder = card ? card.querySelector(".placeholder") : null;
+  placing.add(book.id);
+  clearSelection();
+  const land = function(){
+    correctChime();
+    if(placeholder){
+      const spine = makeSpine(book.title, book.c1, book.c2);
+      spine.classList.add("placed-pop");
+      spine.style.width = "42px";
+      spine.style.height = "118px";
+      placeholder.replaceWith(spine);
+    }
+    if(bookEl) bookEl.remove();
+    placing.delete(book.id);
+    placed.add(book.id);
+    successes++;
+    updateMemory(); updateProgress();
+    if(carrierBooksEl.children.length === 0){
+      const e = document.createElement("span");
+      e.className = "carrier-empty"; e.textContent = "The carrier rests, empty."; carrierBooksEl.appendChild(e);
+    }
+    setDialogue("Hans: “" + book.praise + "”", "good");
+    setCarrierHint(placed.size >= 13 ? "All thirteen, shelved. Tea — and the bookmark — await below." : "Tap the next book (or drag it), then tap its shelf.");
+    setTimeout(function(){ refreshNextAnchor(true); }, 450);
+    if(placed.size === 6 && !teaUnlocked){ setTimeout(unlockTea, 1100); }
+    else if(placed.size === 8 && !siblingsArrived){ setTimeout(afterTeaSiblings, 1100); }
+    else if(placed.size === 13){ setTimeout(completeGame, 700); }
+  };
+  if(bookEl && placeholder){ flyBookTo(bookEl, placeholder, land); }
+  else { land(); }
+}
+function unlockTea(){
+  teaUnlocked = true;
+  const card = shelvesGridEl.querySelector('[data-shelf="tea"]');
+  if(card){
+    card.classList.remove("locked");
+    card.classList.add("unlocked");
+    card.setAttribute("aria-label", "Tea & Order shelf, now unlocked");
+    const veil = card.querySelector(".lock-veil");
+    if(veil) veil.remove();
+    const h = card.querySelector(".shelf-head h2");
+    if(h) h.textContent = "🫖 Tea & Order";
+  }
+  const empty = carrierBooksEl.querySelector(".carrier-empty");
+  if(empty) empty.remove();
+  unlockChime();
+  setDialogue("Hans: “Tea & Order opens. Hmph. Six books shelved without supervision — competence, of a sort. Two more have arrived on the carrier: one natural, and one… mine.”", "good");
+  setCarrierHint("Tea & Order is open! Two arrivals wait on the carrier.");
+  WAVE2.forEach(function(id, i){
+    setTimeout(function(){
+      introduced.add(id);
+      const el = makeCarrierBook(BOOK_BY_ID[id]);
+      el.classList.add("new-book");
+      carrierBooksEl.appendChild(el);
+      glassTick(1568);
+      refreshNextAnchor(false);
+      updateProgress();
+    }, 500 + i * 550);
+  });
+  updateProgress();
+}
+function afterTeaSiblings(){
+  if(siblingsArrived) return;
+  siblingsArrived = true;
+  totalGoal = 13;
+  const card = shelvesGridEl.querySelector('[data-shelf="codes"]');
+  if(card){
+    card.classList.remove("locked");
+    card.classList.add("unlocked");
+    card.setAttribute("aria-label", "Codes and Watching shelf, Miki's Corner, now open");
+    const veil = card.querySelector(".lock-veil");
+    if(veil) veil.remove();
+    const h = card.querySelector(".shelf-head h2");
+    if(h) h.textContent = "🐾 Codes & Watching — Miki’s Corner";
+  }
+  const empty = carrierBooksEl.querySelector(".carrier-empty");
+  if(empty) empty.remove();
+  unlockChime();
+  burstSparkles();
+  setDialogue("Hans: “Tea & Order, restored. And now the carrier rolls again — the siblings have sent books of their own. Star’s is… extensive on squirrels. Chari’s is a documentary. Miki has reviewed it.”", "good");
+  setCarrierHint("The siblings’ books have arrived — five more to shelve.");
+  shuffle(WAVE3).forEach(function(id, i){
+    setTimeout(function(){
+      introduced.add(id);
+      const el = makeCarrierBook(BOOK_BY_ID[id]);
+      el.classList.add("new-book");
+      carrierBooksEl.appendChild(el);
+      glassTick(1568);
+      refreshNextAnchor(false);
+      updateProgress();
+    }, 700 + i * 550);
+  });
+  updateProgress();
+}
+function awardBookmark(tierName, tierClass){
+  if(rewardBookmarkEl) rewardBookmarkEl.className = "bookmark-3d " + tierClass;
+  if(bookmarkTierEl) bookmarkTierEl.textContent = tierName;
+}
+function burstSparkles(){
+  const area = document.getElementById("shelvesArea");
+  area.style.position = "relative";
+  for(let i=0;i<28;i++){
+    const s = document.createElement("span");
+    s.className = "sparkle";
+    s.textContent = "✦";
+    s.style.left = (4 + Math.random()*92) + "%";
+    s.style.top = (Math.random()*70) + "%";
+    s.style.fontSize = (12 + Math.random()*16) + "px";
+    s.style.animationDelay = (-Math.random()*1.4) + "s";
+    area.appendChild(s);
+  }
+  setTimeout(function(){ area.querySelectorAll(".sparkle").forEach(function(s){ s.remove(); }); }, 2800);
+}
+function completeGame(){
+  completed = true;
+  completeChime();
+  hologramPanelEl.classList.add("pleased");
+  const flawless = mistakes === 0;
+  const tierName = flawless ? "The Pinkie-Perfect Bookmark" : mistakes <= 3 ? "The Archivist’s Bookmark" : "The Shelver’s Bookmark";
+  const tierClass = flawless ? "tier-perfect" : mistakes <= 3 ? "tier-archivist" : "tier-shelver";
+  awardBookmark(tierName, tierClass);
+  if(completionTitleEl) completionTitleEl.textContent = "🫖 Tea & Order — and the Siblings’ Shelf — Restored";
+  const ct = document.getElementById("completionText");
+  if(ct) ct.textContent = "Thirteen books, every shelf in order. Hans sets down the grey, smooths one gold button, and awards you his bookmark — monocle medallion, teacup charm and all. Hover it: it tilts in layers, like glass in candlelight.";
+  const finalLine = flawless
+    ? "Thirteen books. Zero errors. The pinkie never rose. This is the bookmark I give once a century — do not lose it.” (He almost smiles.)"
+    : mistakes <= 3
+      ? "Thirteen books, shelved with an archivist’s care. Take this bookmark. It tilts, as glass should.”"
+      : "Thirteen books, eventually correct. Take this bookmark — hover it; it behaves better than most readers.”";
+  setDialogue("Hans: “" + finalLine, "good");
+  completionBannerEl.hidden = false;
+  burstSparkles();
+  updateProgress();
+}
+function attemptPlace(bookId, shelfId){
+  if(!bookId || placing.has(bookId) || placed.has(bookId)) return;
+  const book = BOOK_BY_ID[bookId], shelf = SHELF_BY_ID[shelfId];
+  if(!book || !shelf) return;
+  const card = shelvesGridEl.querySelector('[data-shelf="' + shelfId + '"]');
+  const teaLockedNow = (shelfId === "tea" && !teaUnlocked);
+  const codesLockedNow = (shelfId === "codes" && !siblingsArrived);
+  if(teaLockedNow || codesLockedNow){
+    if(card){ card.classList.remove("shake"); void card.offsetWidth; card.classList.add("shake"); }
+    wrongClank();
+    setDialogue("Hans: “" + (codesLockedNow ? "Sealed until the siblings send their books. Patience is also a shelving virtue." : "Locked. Tea & Order opens only when order is restored — shelve the first six correctly, dear.") + "”", "bad");
+    clearSelection();
+    return;
+  }
+  if(book.shelf === shelfId){ placeCorrect(book, shelf); return; }
+  attempts[bookId] = (attempts[bookId] || 0) + 1;
+  mistakes++;
+  updateMemory();
+  wrongClank();
+  if(card){ card.classList.remove("shake"); void card.offsetWidth; card.classList.add("shake"); }
+  const bookEl = carrierBooksEl.querySelector('[data-book="' + bookId + '"]');
+  if(bookEl){ bookEl.classList.remove("wrong-wobble"); void bookEl.offsetWidth; bookEl.classList.add("wrong-wobble"); }
+  const line = attempts[bookId] === 1
+    ? PERSONALITY_MISTAKES[Math.floor(Math.random() * PERSONALITY_MISTAKES.length)]
+    : book.hint;
+  setDialogue("Hans: “" + line + "”", "bad");
+  setCarrierHint("“" + book.title + "” wobbles back to the carrier. Hans is… instructive now.");
+  clearSelection();
+}
+
+/* shelf interactions: click / tap / keyboard / drag-drop */
+shelvesGridEl.addEventListener("click", function(e){
+  const card = e.target.closest(".shelf");
+  if(!card) return;
+  attemptPlace(selectedId || draggedId, card.dataset.shelf);
+});
+shelvesGridEl.addEventListener("keydown", function(e){
+  if(e.key !== "Enter" && e.key !== " ") return;
+  const card = e.target.closest(".shelf");
+  if(card){ e.preventDefault(); attemptPlace(selectedId, card.dataset.shelf); }
+});
+shelvesGridEl.addEventListener("dragover", function(e){
+  const card = e.target.closest(".shelf");
+  if(card && draggedId){ e.preventDefault(); card.classList.add("drop-hint"); }
+});
+shelvesGridEl.addEventListener("dragleave", function(e){
+  const card = e.target.closest(".shelf");
+  if(card) card.classList.remove("drop-hint");
+});
+shelvesGridEl.addEventListener("drop", function(e){
+  const card = e.target.closest(".shelf");
+  if(!card) return;
+  e.preventDefault();
+  card.classList.remove("drop-hint");
+  let id = draggedId;
+  try{ id = e.dataTransfer.getData("text/plain") || id; }catch(err){}
+  attemptPlace(id, card.dataset.shelf);
+});
+
+/* ---------------- controls ---------------- */
+function resetGame(){
+  placed = new Set(); introduced = new Set(); attempts = {};
+  successes = 0; mistakes = 0;
+  selectedId = null; draggedId = null; placing.clear();
+  teaUnlocked = false; completed = false; siblingsArrived = false; totalGoal = 8;
+  hologramPanelEl.classList.remove("pleased","reacting");
+  completionBannerEl.hidden = true;
+  if(completionTitleEl) completionTitleEl.textContent = "🫖 Tea & Order, Restored";
+  buildShelves();
+  buildCarrier(WAVE1);
+  updateMemory(); updateProgress();
+  setDialogue(INITIAL_LINE);
+  setCarrierHint("Tap a book (or drag it), then tap its shelf.");
+  refreshNextAnchor(false);
+}
+document.getElementById("restartBtn").addEventListener("click", function(){ ensureAudio(); bookThock(); resetGame(); });
+document.getElementById("againBtn").addEventListener("click", function(){ ensureAudio(); bookThock(); resetGame(); window.scrollTo({top:0,behavior:reducedMotion?"auto":"smooth"}); });
+function replayIntro(){ startLoader(); }
+document.getElementById("replayIntroBtn").addEventListener("click", replayIntro);
+document.getElementById("replayBtn2").addEventListener("click", replayIntro);
+const soundBtnEl = document.getElementById("soundBtn");
+soundBtnEl.addEventListener("click", function(){
+  soundOn = !soundOn;
+  soundBtnEl.textContent = soundOn ? "🔊 Sound on" : "🔇 Sound off";
+  if(soundOn){ ensureAudio(); glassTick(2093); }
+});
+
+/* ---------------- Hans portrait mode (official hologram <-> vector) ---------------- */
+function setHansMode(mode, announce){
+  hansMode = mode;
+  hologramPanelEl.classList.toggle("mode-image", mode === "image");
+  hologramPanelEl.classList.toggle("mode-svg", mode === "svg");
+  if(avatarWrapEl){
+    avatarWrapEl.classList.toggle("mode-image", mode === "image");
+    avatarWrapEl.classList.toggle("mode-svg", mode === "svg");
+  }
+  const bi = document.getElementById("modeImageBtn"), bs = document.getElementById("modeSvgBtn");
+  if(bi) bi.setAttribute("aria-pressed", mode === "image" ? "true" : "false");
+  if(bs) bs.setAttribute("aria-pressed", mode === "svg" ? "true" : "false");
+  if(announce){
+    ensureAudio(); glassTick(mode === "image" ? 2093 : 1568);
+    setDialogue(mode === "image"
+      ? "Hans (from the hologram, teacup in hand): “Yes, that is my good side. The monocle, the tea — no further questions.”"
+      : "Hans: “The vector edition. Cleaner monocle work, but the tea is imagined.”", "good");
+  }
+}
+document.getElementById("modeImageBtn").addEventListener("click", function(){ setHansMode("image", true); });
+document.getElementById("modeSvgBtn").addEventListener("click", function(){ setHansMode("svg", true); });
+
+/* ---------------- daylight twin (the Cafedreamr blend) ---------------- */
+function applyTheme(day, announce){
+  daylight = day;
+  document.body.classList.toggle("daylight", day);
+  if(themeBtnEl) themeBtnEl.textContent = day ? "🌙 Night archives" : "☀️ Daylight";
+  try{ localStorage.setItem("hans-archives-daylight", day ? "1" : "0"); }catch(e){}
+  if(announce){
+    ensureAudio(); glassTick(day ? 2093 : 1318);
+    setDialogue(day
+      ? "Hans: “Daylight. (He angles the monocle, approving.) The archives prefer being seen — and someone downstairs is serving coffee in the café grid.”"
+      : "Hans: “Night again. Good. The shelves behave better after dark.”", "good");
+  }
+}
+if(themeBtnEl) themeBtnEl.addEventListener("click", function(){ applyTheme(!daylight, true); });
+
+/* ---------------- bookmark : layered 3D tilt ---------------- */
+if(bookmarkStageEl && rewardBookmarkEl){
+  bookmarkStageEl.addEventListener("pointermove", function(e){
+    const r = rewardBookmarkEl.getBoundingClientRect();
+    const rx = (e.clientX - r.left) / r.width - .5;
+    const ry = (e.clientY - r.top) / r.height - .5;
+    rewardBookmarkEl.style.transform = "rotateY(" + (rx * 24).toFixed(1) + "deg) rotateX(" + (-ry * 18).toFixed(1) + "deg) scale(1.05)";
+    rewardBookmarkEl.style.setProperty("--shineX", ((rx + .5) * 100).toFixed(0) + "%");
+  });
+  bookmarkStageEl.addEventListener("pointerleave", function(){
+    rewardBookmarkEl.style.transform = "rotateY(0deg) rotateX(0deg) scale(1)";
+  });
+}
+
+/* ---------------- init ---------------- */
+try{ if(localStorage.getItem("hans-archives-daylight") === "1") applyTheme(true, false); }catch(e){}
+setHansMode("image", false);
+buildShelves();
+buildCarrier(WAVE1);
+updateMemory();
+updateProgress();
+startLoader();
+</script>
+</body>
+</html>
