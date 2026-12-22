@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<!-- saved from url=(0085)https://3society.neocities.org/HANS/HANS-REALM/LIBRARY-TEST/SHELVING-TEST/305Am-12-24 -->
+<html lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+<title>Hans’ Library — Magnified Judge</title>
+<style>
+body {
+    margin: 0;
+    font-family: Georgia, serif;
+    background: radial-gradient(circle at top, #140b22, #050008);
+    color: #6495ed;
+    overflow: hidden;
+    user-select: none;
+}
+
+/* BALCONY */
+#balcony {
+    height: 160px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(180deg, #3f2fb5, #050008);
+    border-bottom: 2px solid rgba(200,170,255,0.4);
+    position: relative;
+}
+
+#hans {
+    display: flex;
+    gap: 20px;
+    align-items: center;
+    z-index: 2;
+}
+
+#avatar {
+    width: 90px;
+    height: 90px;
+    border-radius: 50%;
+    background: radial-gradient(circle at top, #7f5bff, #2a1744);
+    box-shadow: 0 0 20px rgba(160,120,255,0.7);
+}
+
+#dialogue {
+    max-width: 520px;
+    font-style: italic;
+}
+
+/* MAGNIFIED JUDGING HANS */
+#magnified-hans {
+    position: absolute;
+    right: 0;
+    top: 160px;
+    width: 180px;
+    height: 70%;
+    background-image: url('OFFICIAL-HANS-HOLOGRAM.jpeg');
+    background-size: cover;
+    background-position: center;
+    opacity: 0.85;
+    z-index: 1;
+    transition: transform 0.5s ease;
+}
+
+/* STAGE */
+#stage {
+    display: flex;
+    height: calc(100vh - 160px);
+    position: relative;
+}
+
+/* SCROLLABLE COLUMNS */
+.column {
+    width: 40%;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    overflow-y: auto;
+    position: relative;
+    z-index: 2;
+}
+
+.column::-webkit-scrollbar {
+    width: 6px;
+}
+.column::-webkit-scrollbar-thumb {
+    background: rgba(200,170,255,0.4);
+    border-radius: 10px;
+}
+
+/* SHELVES */
+.shelf {
+    border: 2px solid rgba(200,170,255,0.4);
+    border-radius: 10px;
+    padding: 10px;
+    background: linear-gradient(180deg, #2a1744, #1a102b);
+    min-height: 140px;
+    position: relative;
+    z-index: 1;
+    overflow: visible;
+}
+
+.shelf h4 {
+    margin: 0 0 6px;
+    font-size: 14px;
+    color: #cbb7ff;
+}
+
+/* PLACEHOLDER */
+.placeholder {
+    width: 40px;
+    height: 80px;
+    margin: 4px;
+    border: 2px dashed rgba(200,170,255,0.4);
+    border-radius: 4px;
+    display: inline-block;
+    vertical-align: bottom;
+    box-sizing: border-box;
+    z-index: 1;
+}
+
+/* BOOKS */
+.book {
+    width: 40px;
+    height: 80px;
+    border-radius: 4px;
+    cursor: grab;
+    background-size: cover;
+    background-position: center;
+    flex-shrink: 0;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    z-index: 5;
+}
+
+.book:hover {
+    transform: translateY(-6px) scale(1.05);
+    box-shadow: 0 0 12px rgba(200,170,255,0.6);
+}
+
+/* CARRIER */
+#carrier {
+    position: absolute;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 340px;
+    height: 120px;
+    padding: 10px;
+    background: url('cart.jpg') no-repeat center/cover;
+    border: 2px solid rgba(200,170,255,0.6);
+    border-radius: 10px;
+    display: flex;
+    gap: 6px;
+    justify-content: center;
+    align-items: flex-end;
+    z-index: 2;
+    cursor: grab;
+}
+</style>
+</head>
+<body>
+
+<div id="balcony">
+    <div id="hans">
+        <div id="avatar"></div>
+        <div id="dialogue">
+            Hans: “Observe the shelves carefully. They do not lie.”
+        </div>
+    </div>
+</div>
+
+<div id="magnified-hans"></div>
+
+<div id="stage">
+    <!-- LEFT COLUMN -->
+    <div class="column">
+        <div class="shelf" data-cat="shakespeare">
+            <h4>Shakespeare — Tragedies</h4>
+            <div class="book" style="background-image: url('hamlet.jpg')"></div>
+            <div class="book" style="background-image: url('macbeth.jpg')"></div>
+            <div class="book" style="background-image: url('king-lear.jpg')"></div>
+            <div class="placeholder"></div>
+        </div>
+        <div class="shelf" data-cat="shakespeare">
+            <h4>Shakespeare — Comedies</h4>
+            <div class="book" style="background-image: url('twelfth-night.jpg')"></div>
+            <div class="book" style="background-image: url('a-midsummer-night.jpg')"></div>
+            <div class="placeholder"></div>
+        </div>
+        <div class="shelf" data-cat="fiction">
+            <h4>Classic Fiction</h4>
+            <div class="book" style="background-image: url('paradise-lost.jpg')"></div>
+            <div class="book" style="background-image: url('inferno.jpg')"></div>
+            <div class="placeholder"></div>
+        </div>
+        <div class="shelf" data-cat="fiction">
+            <h4>Gothic Fiction</h4>
+            <div class="book" style="background-image: url('dorian-gray.jpg')"></div>
+            <div class="placeholder"></div>
+        </div>
+    </div>
+
+    <!-- RIGHT COLUMN -->
+    <div class="column">
+        <div class="shelf" data-cat="theology">
+            <h4>Theology</h4>
+            <div class="book" style="background-image: url('summa-theologica.jpg')"></div>
+            <div class="book" style="background-image: url('Confessions0.jpeg')"></div>
+            <div class="placeholder"></div>
+        </div>
+        <div class="shelf" data-cat="philosophy">
+            <h4>Philosophy</h4>
+            <div class="book" style="background-image: url('orthodoxy.jpg')"></div>
+            <div class="placeholder"></div>
+        </div>
+        <div class="shelf" data-cat="science">
+            <h4>Natural Philosophy</h4>
+            <div class="book" style="background-image: url('principia-mathematica.jpg')"></div>
+            <div class="placeholder"></div>
+        </div>
+        <div class="shelf">
+            <h4>Tea &amp; Order (Locked)</h4>
+        </div>
+    </div>
+</div>
+
+<div id="carrier"><div class="book" draggable="true" data-cat="shakespeare" data-title="Othello" style="background-image: url(&quot;othello.jpg&quot;);"></div><div class="book" draggable="true" data-cat="fiction" data-title="Frankenstein" style="background-image: url(&quot;frankenstein.jpg&quot;);"></div><div class="book" draggable="true" data-cat="theology" data-title="City of God" style="background-image: url(&quot;city-of-god.jpg&quot;);"></div></div>
+
+<script>
+const dialogue = document.getElementById("dialogue");
+const carrier = document.getElementById("carrier");
+const magnifiedHans = document.getElementById("magnified-hans");
+
+/* Hans Personality Memory */
+let hansMemory = {
+    successes: [],
+    mistakes: [],
+    personalityLines: [
+        "Honestly, even a child could have done better.",
+        "One expects a bit more finesse, dear reader.",
+        "Do try to keep up, it’s not complicated.",
+        "Ah, at last! Some competence shines through."
+    ]
+};
+
+function hansComment(success) {
+    if(success) {
+        dialogue.textContent = `Hans: "${hansMemory.personalityLines[3]}"`;
+    } else {
+        const idx = Math.floor(Math.random()*3);
+        dialogue.textContent = `Hans: "${hansMemory.personalityLines[idx]}"`;
+    }
+    // Animate magnified Hans a little
+    magnifiedHans.style.transform = "scale(1.05) translateX(-5px)";
+    setTimeout(()=>{ magnifiedHans.style.transform = "scale(1) translateX(0)"; }, 500);
+}
+
+/* BOOK DATA */
+const books = [
+    { title: "Othello", cat: "shakespeare", image: "othello.jpg" },
+    { title: "Frankenstein", cat: "fiction", image: "frankenstein.jpg" },
+    { title: "City of God", cat: "theology", image: "city-of-god.jpg" }
+];
+
+/* ADD BOOKS TO CARRIER */
+function addBookToCarrier(book) {
+    const div = document.createElement("div");
+    div.className = "book";
+    div.draggable = true;
+    div.dataset.cat = book.cat;
+    div.dataset.title = book.title;
+    div.style.backgroundImage = `url('${book.image}')`;
+
+    div.addEventListener("dragstart", e => {
+        e.dataTransfer.setData("cat", book.cat);
+        e.dataTransfer.setData("title", book.title);
+        div.dataset.dragging = "true";
+        div.style.transition = "transform 0.4s ease";
+        div.style.zIndex = 20;
+    });
+
+    carrier.appendChild(div);
+}
+
+books.forEach(addBookToCarrier);
+
+/* DROP LOGIC WITH ANIMATION */
+document.querySelectorAll(".shelf").forEach(shelf => {
+    shelf.addEventListener("dragover", e => e.preventDefault());
+    shelf.addEventListener("drop", e => {
+        const cat = e.dataTransfer.getData("cat");
+        const title = e.dataTransfer.getData("title");
+        const dragging = [...carrier.children].find(b => b.dataset.dragging);
+        if(!dragging) return;
+        dragging.removeAttribute("data-dragging");
+
+        if(shelf.dataset.cat === cat) {
+            hansMemory.successes.push(title);
+            hansComment(true);
+
+            const rectShelf = shelf.getBoundingClientRect();
+            const rectBook = dragging.getBoundingClientRect();
+
+            document.body.appendChild(dragging);
+            dragging.style.position = "absolute";
+            dragging.style.top = `${rectBook.top}px`;
+            dragging.style.left = `${rectBook.left}px`;
+            dragging.style.zIndex = 25;
+
+            const dx = rectShelf.left + 10 - rectBook.left;
+            const dy = rectShelf.top + 10 - rectBook.top;
+
+            requestAnimationFrame(() => {
+                dragging.style.transition = "transform 0.5s ease";
+                dragging.style.transform = `translate(${dx}px, ${dy}px)`;
+            });
+
+            setTimeout(() => {
+                dragging.style.position = "relative";
+                dragging.style.transform = "none";
+                dragging.style.zIndex = 10;
+                shelf.appendChild(dragging);
+            }, 550);
+
+        } else {
+            hansMemory.mistakes.push(title);
+            hansComment(false);
+            carrier.appendChild(dragging);
+            setTimeout(()=>throwBook(title, dragging.style.backgroundImage.replace(/url\(['"]?(.*?)['"]?\)/,'$1')), 800);
+        }
+    });
+});
+
+/* DRAGGABLE CARRIER */
+let offsetX, offsetY, isDragging = false;
+carrier.addEventListener('mousedown', e => {
+    isDragging = true;
+    const rect = carrier.getBoundingClientRect();
+    offsetX = e.clientX - rect.left;
+    offsetY = e.clientY - rect.top;
+    carrier.style.transition = "none";
+});
+document.addEventListener('mousemove', e => {
+    if(!isDragging) return;
+    carrier.style.left = `${e.clientX - offsetX}px`;
+    carrier.style.top = `${e.clientY - offsetY}px`;
+});
+document.addEventListener('mouseup', e => {
+    isDragging = false;
+});
+
+/* Hans Throws Book from Balcony */
+function throwBook(title, image) {
+    const thrownBook = document.createElement("div");
+    thrownBook.className = "book";
+    thrownBook.style.backgroundImage = `url('${image}')`;
+    thrownBook.style.position = "absolute";
+    const avatarRect = document.getElementById("avatar").getBoundingClientRect();
+    thrownBook.style.top = `${avatarRect.bottom}px`;
+    thrownBook.style.left = `${avatarRect.left}px`;
+    thrownBook.style.zIndex = 30;
+    thrownBook.style.transition = "all 1s ease-in-out";
+    document.body.appendChild(thrownBook);
+
+    const carrierRect = carrier.getBoundingClientRect();
+    setTimeout(()=>{
+        thrownBook.style.top = `${carrierRect.top + 10}px`;
+        thrownBook.style.left = `${carrierRect.left + 50}px`;
+    },50);
+
+    setTimeout(()=>{
+        thrownBook.style.position = "static";
+        thrownBook.style.transition = "none";
+        carrier.appendChild(thrownBook);
+    },1050);
+}
+</script>
+
+
+
+</body></html>
