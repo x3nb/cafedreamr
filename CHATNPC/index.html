@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cosmic Café – Character Chat Realms</title>
+<link href="https://fonts.googleapis.com/css2?family=Special+Elite&display=swap" rel="stylesheet">
+<style>
+  body {
+    margin: 0;
+    padding: 2rem;
+    font-family: 'Special Elite', monospace;
+    background: linear-gradient(to bottom, #2b004d, #1a002a);
+    color: #f8f4ff;
+    line-height: 1.8;
+    overflow-y: auto;
+  }
+  h1 {
+    font-size: 2.5rem;
+    background: linear-gradient(to right, #a64ca6, #4b0082);
+    -webkit-background-clip: text;
+    color: transparent;
+    text-align: center;
+    margin-bottom: 2rem;
+  }
+  .character {
+    display: flex;
+    align-items: center;
+    margin-bottom: 2rem;
+    gap: 1rem;
+  }
+  .character img {
+    width: 120px;
+    border-radius: 12px;
+    border: 2px solid #b366ff;
+  }
+  .character-details {
+    flex: 1;
+  }
+  .character h2 {
+    font-size: 1.8rem;
+    margin: 0 0 0.5rem 0;
+    background: linear-gradient(to right, #b366ff, #8a2be2);
+    -webkit-background-clip: text;
+    color: transparent;
+  }
+  .chat-link {
+    display: inline-block;
+    margin-top: 0.5rem;
+    padding: 0.5rem 1rem;
+    background: linear-gradient(to right, #98ff98, #7b3f00);
+    color: white;
+    text-decoration: none;
+    border-radius: 6px;
+    font-family: 'Special Elite', monospace;
+  }
+  .chat-link:hover {
+    filter: brightness(1.2);
+  }
+  p {
+    font-size: 1.2rem;
+  }
+  a.back {
+    display: block;
+    margin-top: 2rem;
+    text-align: center;
+    font-size: 1.1rem;
+    color: #d1b3ff;
+    text-decoration: none;
+    text-shadow: 0 0 8px #6a0dad;
+  }
+  a.back:hover {
+    color: #fff;
+    text-shadow: 0 0 12px #b38cff, 0 0 24px indigo;
+  }
+</style>
+</head>
+<body>
+
+<h1>Cosmic Café – Chat with the Characters</h1>
+
+<div class="character">
+  <img src="star.png" alt="Star">
+  <div class="character-details">
+    <h2>Star</h2>
+    <p>"Oh, it's you! I hope you can handle my puns… or at least pretend to laugh."</p>
+    <a href="star-chat.html" class="chat-link">Enter Star's Chat Realm</a>
+  </div>
+</div>
+
+<div class="character">
+  <img src="miki.png" alt="Miki">
+  <div class="character-details">
+    <h2>Miki</h2>
+    <p>"Ready for some chaos… I mean, conversation? Don’t forget to ask about the weather!"</p>
+    <a href="miki-chat.html" class="chat-link">Enter Miki's Chat Realm</a>
+  </div>
+</div>
+
+<div class="character">
+  <img src="milo.png" alt="Milo">
+  <div class="character-details">
+    <h2>Milo</h2>
+    <p>"Greetings. I hope you enjoy tea as much as conversation."</p>
+    <a href="milo-chat.html" class="chat-link">Enter Milo's Chat Realm</a>
+  </div>
+</div>
+
+<div class="character">
+  <img src="chari.png" alt="Chari">
+  <div class="character-details">
+    <h2>Chari</h2>
+    <p>"Hi there… I may be quiet, but I have jokes… eventually."</p>
+    <a href="chari-chat.html" class="chat-link">Enter Chari's Chat Realm</a>
+  </div>
+</div>
+
+<a href="index.html" class="back">← Return to Table of Contents</a>
+
+<script>
+// Example chat logic for all characters (can be copied to their separate pages)
+const responses = {
+  greetings: {
+    hi: "Hello there! How are you?",
+    bonjour: "Bonjour! C'est merveilleux de vous voir.",
+    hello: "Hi! Ready for some adventure?",
+    bye: "Goodbye! Come back soon.",
+    "how are you": "I'm doing well, thanks for asking.",
+    "how's the weather": "Ah, unpredictable as always! Pack a scarf… or not."
+  },
+  default: [
+    "Hmm… that stumped me. Try a riddle instead!",
+    "I'm not sure I understand, but have you tried tea?",
+    "Interesting… but perhaps a joke? Why did the cat sit on the computer? To keep an eye on the mouse!"
+  ],
+  riddles: [
+    "I speak without a mouth and hear without ears. What am I? (Answer: An echo)",
+    "What has keys but can't open locks? (Answer: A piano)",
+    "The more you take, the more you leave behind. What am I? (Answer: Footsteps)"
+  ]
+};
+
+// Example: simple prompt-response simulation for the chat realm
+function getResponse(input) {
+  input = input.toLowerCase();
+  if (responses.greetings[input]) return responses.greetings[input];
+  return responses.default[Math.floor(Math.random() * responses.default.length)];
+}
+
+// Usage in separate character pages:
+// const userInput = prompt("Say something to Star");
+// alert(getResponse(userInput));
+</script>
+
+</body>
+</html>
